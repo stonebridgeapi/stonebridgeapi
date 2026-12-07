@@ -39,7 +39,7 @@ HTTP Error 429: Too Many Requests
 
 YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login, no Google API key.
 
-Tested from a datacenter: **16 of 16 videos in 1.3 seconds**, and a **3.5-hour video in one call**.
+Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
 ## Setup
 
