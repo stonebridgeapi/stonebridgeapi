@@ -69,6 +69,12 @@ export function extractVideoId(value) {
   return null;
 }
 
+// STONEBRIDGE_API_BASE is a hidden test hook (points the client at a local fake API). Default: the Apify API.
+function defaultBaseUrl() {
+  const env = typeof process !== 'undefined' && process.env ? process.env : {};
+  return env.STONEBRIDGE_API_BASE ? String(env.STONEBRIDGE_API_BASE).replace(/\/+$/, '') : API_BASE;
+}
+
 function resolveToken(token) {
   if (token) return token;
   const env = typeof process !== 'undefined' && process.env ? process.env : {};
@@ -83,7 +89,7 @@ function languageParam(language) {
 
 /** Runs the Actor for a list of videos and returns its raw result items. */
 export async function runActor(videos, options = {}) {
-  const { token, fetch: fetchImpl = globalThis.fetch, baseUrl = API_BASE, timeoutMs = 320_000, ...input } = options;
+  const { token, fetch: fetchImpl = globalThis.fetch, baseUrl = defaultBaseUrl(), timeoutMs = 320_000, ...input } = options;
   if (typeof fetchImpl !== 'function') throw new StonebridgeError('No fetch() available. Use Node 18+ or pass { fetch }.');
   const auth = resolveToken(token);
   const url = `${baseUrl}/acts/${ACTOR_ID}/run-sync-get-dataset-items?memory=${RUN_MEMORY_MB}&timeout=300&clean=true`;

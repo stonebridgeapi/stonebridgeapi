@@ -7,7 +7,8 @@
 | Python `youtube-transcript-api` | `pip install stonebridgeapi` | `from stonebridgeapi import YouTubeTranscriptApi` |
 | npm `youtube-transcript` | `npm install stonebridgeapi` | `import { YoutubeTranscript } from 'stonebridgeapi'` |
 | `yt-dlp --write-subs` / any language | nothing | one HTTP request, see [REST API](#rest-api) |
-| n8n, Make, Zapier, AI agents (MCP) | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
+| Claude, Cursor, VS Code (MCP) | nothing | `npx -y stonebridgeapi mcp`, see [MCP server](#use-as-an-mcp-server) |
+| n8n, Make, Zapier | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
 
 ## Why your transcript code works locally and fails in production
 
@@ -107,10 +108,39 @@ Response (one object per video):
 
 Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
 
-## AI agents and no-code
+## Use as an MCP server
 
-- **MCP (Claude, Cursor, VS Code):** add the Apify MCP server with this Actor as a tool: `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api`
-- **n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api`.
+Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "youtube-transcript": {
+      "command": "npx",
+      "args": ["-y", "stonebridgeapi", "mcp"],
+      "env": { "APIFY_TOKEN": "apify_api_..." }
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`): the same entry under `"servers"` instead of `"mcpServers"`.
+
+Claude Code:
+
+```bash
+claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebridgeapi mcp
+```
+
+`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
+
+No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+
+## No-code
+
+**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api`.
 
 ## Pricing
 
