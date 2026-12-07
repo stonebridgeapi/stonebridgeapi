@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stonebridgeapi"
+version = "0.1.0"
+description = "YouTube transcripts that work from AWS, GCP, Vercel, Render, Railway and Fly.io. Drop-in for youtube-transcript-api when it fails with RequestBlocked or IpBlocked."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Stonebridge API" }]
+keywords = [
+  "youtube", "youtube-transcript", "youtube-transcript-api", "transcript", "captions", "subtitles",
+  "srt", "vtt", "RequestBlocked", "IpBlocked", "yt-dlp", "rag", "llm", "apify",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://stonebridgeapi.com"
+Documentation = "https://github.com/stonebridgeapi/stonebridgeapi#readme"
+Source = "https://github.com/stonebridgeapi/stonebridgeapi"
+"Apify Actor" = "https://apify.com/stonebridgeapi/youtube-transcript-api"
+
+[project.scripts]
+stonebridgeapi = "stonebridgeapi.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stonebridgeapi"]

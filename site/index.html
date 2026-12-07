@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stonebridge API: YouTube transcripts that work from servers</title>
+<meta name="description" content="YouTube transcript API for AWS, Vercel, Render and every cloud server. Fixes RequestBlocked, IpBlocked and 'Sign in to confirm you're not a bot'. Python and npm drop-in packages. $2 per 1,000 transcripts.">
+<link rel="canonical" href="https://stonebridgeapi.com/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<meta property="og:title" content="Stonebridge API: YouTube transcripts that work from servers">
+<meta property="og:description" content="Fix RequestBlocked / IpBlocked from youtube-transcript-api on AWS, Vercel and Render. One-line swap.">
+<meta property="og:url" content="https://stonebridgeapi.com/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stonebridge API","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://stonebridgeapi.com/","description":"YouTube transcript API that works from cloud servers. Drop-in replacement for youtube-transcript-api (Python) and youtube-transcript (npm) when YouTube blocks your server with RequestBlocked or IpBlocked.","offers":{"@type":"Offer","price":"0.002","priceCurrency":"USD","description":"per transcript returned"},"sameAs":["https://github.com/stonebridgeapi/stonebridgeapi","https://apify.com/stonebridgeapi/youtube-transcript-api","https://pypi.org/project/stonebridgeapi/","https://www.npmjs.com/package/stonebridgeapi"]}
+</script>
+<style>
+/* Stonebridge: limestone ground, granite ink, one blue for the request path. A bridge carries the request over the block. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#131416);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1e22,#ecebe7);--mute:light-dark(#5a5f66,#a3a7ad);--stone:light-dark(#d8d1c3,#3b3934);--line:light-dark(#e3ddd1,#2d2e31);--blue:light-dark(#1f5eff,#7aa0ff);--red:light-dark(#b42318,#ff8a80);--code:light-dark(#16181c,#0c0d0f);--codeink:#e9e7e2}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+.w{max-width:1080px;margin:0 auto;padding-inline:max(5vw,16px)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:18px}
+nav b{font-size:19px;letter-spacing:-.01em}
+nav div{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--blue)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:28px 40px}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance}
+.sub{font-size:19px;color:var(--mute);margin:0 0 22px;max-width:36em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:9px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--stone)}
+.fig{position:relative;min-height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:10px;padding:16px 18px;overflow-x:auto;font:14.5px/1.55 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.del{color:#ff8a80}.add{color:#8be28b}.cm{color:#8b9099}
+section{padding-block:44px;border-top:1px solid var(--line)}
+h2{font-size:30px;line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 8px}
+.lead{color:var(--mute);max-width:44em;margin:0 0 22px}
+.errs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.err{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:12px 14px;font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.err small{display:block;font:13px/1.4 system-ui,sans-serif;color:var(--mute);margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.proof div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.proof b{display:block;font-size:28px;letter-spacing:-.02em;white-space:nowrap}
+.proof span{color:var(--mute);font-size:15px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.price{font-size:clamp(40px,6vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1}
+dl{margin:0}
+dt{font-weight:650;margin-top:16px}
+dd{margin:4px 0 0;color:var(--mute)}
+footer{padding-block:30px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.hero,.two,.errs{grid-template-columns:minmax(0,1fr)}.fig{min-height:220px}.proof{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><b>Stonebridge API</b><div><a href="#python">Python</a><a href="#javascript">JavaScript</a><a href="#rest">REST</a><a href="#pricing">Pricing</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a></div></nav>
+
+<header class="hero">
+<div>
+<h1>YouTube transcripts that work from your server</h1>
+<p class="sub">Your transcript code works on your laptop and fails on AWS, Vercel or Render with <code>RequestBlocked</code>. Change one import and it works everywhere. No proxies, no cookies, no YouTube login.</p>
+<div class="cta"><a class="btn" href="#python">pip install stonebridgeapi</a><a class="btn alt" href="#javascript">npm install stonebridgeapi</a></div>
+</div>
+<div class="fig" aria-label="Your server's request crosses over YouTube's datacenter block on a stone bridge">
+<svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid meet" role="img">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--bg)"/></linearGradient></defs>
+<rect x="0" y="0" width="520" height="300" rx="14" fill="url(#sky)" stroke="var(--line)"/>
+<rect x="30" y="140" width="460" height="140" fill="var(--stone)"/>
+<path d="M95 280 V214 A165 72 0 0 1 425 214 V280 Z" fill="var(--bg)"/>
+<rect x="205" y="214" width="110" height="66" fill="var(--red)" opacity=".16"/>
+<text x="260" y="256" text-anchor="middle" font-size="13" fill="var(--red)" font-family="ui-monospace,monospace">429 · IpBlocked</text>
+<g stroke="var(--bg)" stroke-width="2" opacity=".55"><path d="M30 168 H490"/><path d="M120 140 v28 M200 140 v28 M280 140 v28 M360 140 v28 M440 140 v28"/></g>
+<path d="M60 128 H452" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+<circle cx="460" cy="128" r="7" fill="var(--blue)"/>
+<text x="40" y="70" font-size="15" font-weight="600" fill="var(--ink)" font-family="system-ui,sans-serif">Your server</text>
+<text x="40" y="90" font-size="13" fill="var(--mute)" font-family="system-ui,sans-serif">AWS · Vercel · Render</text>
+<text x="480" y="70" text-anchor="end" font-size="15" font-weight="600" fill="var(--ink)" font-family="system-ui,sans-serif">Transcript</text>
+<text x="480" y="90" text-anchor="end" font-size="13" fill="var(--mute)" font-family="system-ui,sans-serif">text · segments · SRT</text>
+</svg>
+</div>
+</header>
+</div>
+
+<section><div class="w">
+<h2>The errors this fixes</h2>
+<p class="lead">YouTube blocks most datacenter IP addresses from its watch page and player API, which is where <code>youtube-transcript-api</code>, the <code>youtube-transcript</code> npm package and <code>yt-dlp</code> read captions.</p>
+<div class="errs">
+<div class="err"><small>Python, youtube-transcript-api</small>youtube_transcript_api._errors.RequestBlocked: YouTube is blocking requests from your IP.</div>
+<div class="err"><small>Python, youtube-transcript-api</small>youtube_transcript_api._errors.IpBlocked</div>
+<div class="err"><small>Node, youtube-transcript</small>[YoutubeTranscript] 🚨 YouTube is receiving too many requests from this IP and now requires solving a captcha to continue</div>
+<div class="err"><small>yt-dlp</small>Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.</div>
+</div>
+<div class="proof">
+<div><b>16 / 16</b><span>videos from a datacenter in 1.3 s</span></div>
+<div><b>3.5 hours</b><span>longest video tested, complete in one call</span></div>
+<div><b>0</b><span>proxies, cookies or Google API keys</span></div>
+</div>
+</div></section>
+
+<section id="python"><div class="w two">
+<div>
+<h2>Python: change one import</h2>
+<p class="lead">Same <code>fetch()</code>, same <code>FetchedTranscript</code>, same exceptions as <code>youtube-transcript-api</code>. Zero dependencies.</p>
+<pre>pip install stonebridgeapi
+export APIFY_TOKEN=apify_api_...</pre>
+<p>Get a free token at <a href="https://console.apify.com/settings/integrations">console.apify.com</a>.</p>
+</div>
+<div>
+<pre><span class="del">- from youtube_transcript_api import YouTubeTranscriptApi</span>
+<span class="add">+ from stonebridgeapi import YouTubeTranscriptApi</span>
+
+fetched = YouTubeTranscriptApi().fetch(
+    "dQw4w9WgXcQ", languages=["de", "en"])
+for snippet in fetched:
+    print(snippet.start, snippet.text)</pre>
+</div>
+</div></section>
+
+<section id="javascript"><div class="w two">
+<div>
+<h2>JavaScript and TypeScript</h2>
+<p class="lead">Runs on Vercel, Netlify, Lambda, Cloud Run, Bun and Deno. Drop-in for the <code>youtube-transcript</code> package, with types.</p>
+<pre>npm install stonebridgeapi</pre>
+</div>
+<div>
+<pre>import { getTranscript } from 'stonebridgeapi';
+
+const t = await getTranscript(
+  'https://youtu.be/dQw4w9WgXcQ', { language: ['de', 'en'] });
+console.log(t.title, t.language, t.text);</pre>
+</div>
+</div></section>
+
+<section id="rest"><div class="w">
+<h2>REST, from any language</h2>
+<pre>curl -X POST "https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"videos": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"], "language": "en"}'</pre>
+<h3>What you get for each video</h3>
+<div class="tw"><table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>status</code></td><td><code>ok</code>, <code>no_transcript</code>, <code>invalid_input</code> or <code>error</code></td></tr>
+<tr><td><code>text</code></td><td>The whole transcript as one string</td></tr>
+<tr><td><code>segments</code></td><td><code>start</code>, <code>end</code> (seconds) and <code>text</code></td></tr>
+<tr><td><code>language</code>, <code>isAutoGenerated</code></td><td>Which track you got: <code>de-DE</code>, human-made or automatic</td></tr>
+<tr><td><code>title</code>, <code>channelName</code>, <code>chapters</code></td><td>Video details and chapter start times</td></tr>
+<tr><td><code>srt</code>, <code>vtt</code></td><td>Subtitle files with readable line lengths</td></tr>
+</table></div>
+<p>AI agents: add <code>https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api</code> as an MCP server. No-code: pick <code>stonebridgeapi/youtube-transcript-api</code> in the Apify app for n8n, Make or Zapier.</p>
+</div></section>
+
+<section id="pricing"><div class="w two">
+<div>
+<h2>Pricing</h2>
+<p class="price">$2</p>
+<p class="lead">per 1,000 transcripts, billed through your Apify account. No subscription. Videos without captions, private videos and bad links are free.</p>
+</div>
+<div>
+<h2>FAQ</h2>
+<dl>
+<dt>Do I still need residential proxies?</dt><dd>No. Your server only talks to api.apify.com over HTTPS.</dd>
+<dt>Auto-generated captions?</dt><dd>Yes, and each result says which kind you got.</dd>
+<dt>Which languages?</dt><dd>Any language the video has. Pass a preference list like <code>["de", "en"]</code>; regional tracks such as <code>pt-BR</code> are matched for you.</dd>
+<dt>Is the official YouTube Data API an option?</dt><dd>Only for videos you own: its captions download needs the video owner's authorization.</dd>
+</dl>
+</div>
+</div></section>
+
+<footer><div class="w">Stonebridge API · <a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a> · <a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a> · <a href="/llms.txt">llms.txt</a> · Not affiliated with YouTube or Google.</div></footer>
+</body>
+</html>
