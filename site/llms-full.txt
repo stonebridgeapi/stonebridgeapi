@@ -37,7 +37,8 @@ One JSON object per video: `videoId`, `status` (`ok`, `no_transcript`, `invalid_
 | Python `youtube-transcript-api` | `pip install stonebridgeapi` | `from stonebridgeapi import YouTubeTranscriptApi` |
 | npm `youtube-transcript` | `npm install stonebridgeapi` | `import { YoutubeTranscript } from 'stonebridgeapi'` |
 | `yt-dlp --write-subs` / any language | nothing | one HTTP request, see [REST API](#rest-api) |
-| n8n, Make, Zapier, AI agents (MCP) | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
+| Claude, Cursor, VS Code (MCP) | nothing | `npx -y stonebridgeapi mcp`, see [MCP server](#use-as-an-mcp-server) |
+| n8n, Make, Zapier | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
 
 ## Why your transcript code works locally and fails in production
 
@@ -68,7 +69,7 @@ The usual workarounds are rotating residential proxies (billed per GB, and still
 
 Stonebridge reads transcripts the way the "Show transcript" button on youtube.com does: one small request per video, no watch page, no player API, no login. It runs on Stonebridge's infrastructure and you call it over HTTPS.
 
-Tested from a datacenter: **16 of 16 videos in 1.3 seconds**, and a **3.5-hour video in one call**.
+Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
 ## Python
 
@@ -137,10 +138,39 @@ Response (one object per video):
 
 Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
 
-## AI agents and no-code
+## Use as an MCP server
 
-- **MCP (Claude, Cursor, VS Code):** add the Apify MCP server with this Actor as a tool: `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api`
-- **n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api`.
+Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "youtube-transcript": {
+      "command": "npx",
+      "args": ["-y", "stonebridgeapi", "mcp"],
+      "env": { "APIFY_TOKEN": "apify_api_..." }
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`): the same entry under `"servers"` instead of `"mcpServers"`.
+
+Claude Code:
+
+```bash
+claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebridgeapi mcp
+```
+
+`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
+
+No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+
+## No-code
+
+**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api`.
 
 ## Pricing
 
@@ -154,7 +184,7 @@ Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en
 
 **Which languages?** Any language the video has. Ask for a preference list (`["de", "en"]`); regional variants such as `en-US` and `pt-BR` are matched for you.
 
-**Is there a length limit?** A 3.5-hour video came back complete in one call.
+**Is there a length limit?** No. Full podcasts, lectures and multi-hour livestream replays come back whole, at the same price.
 
 **Chapters and subtitles?** Chapters with start times are included; SRT and WebVTT files are generated with readable line lengths.
 
@@ -166,6 +196,8 @@ MIT licensed client libraries. Not affiliated with YouTube or Google.
 ---
 
 # stonebridgeapi: YouTube transcripts that work from servers
+
+<!-- mcp-name: io.github.stonebridgeapi/youtube-transcript -->
 
 Get the transcript of any YouTube video from **AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, DigitalOcean or GitHub Actions**, where `youtube-transcript-api` and `yt-dlp` get blocked.
 
@@ -214,7 +246,7 @@ yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Er
 
 YouTube blocks the watch page and player API for most datacenter IP addresses. Your code works on your laptop, then fails in production. `stonebridgeapi` sends the request through the Stonebridge transcript API instead, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login and no Google API key.
 
-Tested from a datacenter: **16 of 16 videos in 1.3 seconds**, and a **3.5-hour video in one call**.
+Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
 ## Setup
 
@@ -349,7 +381,7 @@ HTTP Error 429: Too Many Requests
 
 YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login, no Google API key.
 
-Tested from a datacenter: **16 of 16 videos in 1.3 seconds**, and a **3.5-hour video in one call**.
+Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
 ## Setup
 
@@ -415,6 +447,36 @@ CommonJS works too: `const { getTranscript } = require('stonebridgeapi');`
 npx stonebridgeapi https://youtu.be/dQw4w9WgXcQ
 npx stonebridgeapi dQw4w9WgXcQ --lang de,en --format srt > rick.srt
 ```
+
+## Use as an MCP server
+
+Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "youtube-transcript": {
+      "command": "npx",
+      "args": ["-y", "stonebridgeapi", "mcp"],
+      "env": { "APIFY_TOKEN": "apify_api_..." }
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`): the same entry under `"servers"` instead of `"mcpServers"`.
+
+Claude Code:
+
+```bash
+claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebridgeapi mcp
+```
+
+`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
+
+No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 
 ## Options
 
