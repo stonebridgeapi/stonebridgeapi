@@ -1,5 +1,7 @@
 # stonebridgeapi: YouTube transcripts that work from servers
 
+<!-- mcp-name: io.github.stonebridgeapi/youtube-transcript -->
+
 Get the transcript of any YouTube video from **AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, DigitalOcean or GitHub Actions**, where `youtube-transcript-api` and `yt-dlp` get blocked.
 
 ```bash

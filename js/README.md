@@ -106,6 +106,36 @@ npx stonebridgeapi https://youtu.be/dQw4w9WgXcQ
 npx stonebridgeapi dQw4w9WgXcQ --lang de,en --format srt > rick.srt
 ```
 
+## Use as an MCP server
+
+Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+
+Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "youtube-transcript": {
+      "command": "npx",
+      "args": ["-y", "stonebridgeapi", "mcp"],
+      "env": { "APIFY_TOKEN": "apify_api_..." }
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`): the same entry under `"servers"` instead of `"mcpServers"`.
+
+Claude Code:
+
+```bash
+claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebridgeapi mcp
+```
+
+`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
+
+No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+
 ## Options
 
 | Option | Default | |

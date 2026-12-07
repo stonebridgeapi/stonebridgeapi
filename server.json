@@ -1,0 +1,60 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.stonebridgeapi/youtube-transcript",
+  "title": "YouTube Transcript (Stonebridge)",
+  "description": "Fixes YouTube blocking cloud IPs: get any video transcript from servers. No proxies or cookies.",
+  "version": "0.1.0",
+  "websiteUrl": "https://stonebridgeapi.com",
+  "repository": {
+    "url": "https://github.com/stonebridgeapi/stonebridgeapi",
+    "source": "github",
+    "subfolder": "js"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "stonebridgeapi",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "-y"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Starts the MCP server (stdio) instead of the command-line tool."
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "APIFY_TOKEN",
+          "description": "Apify API token. Free account: https://console.apify.com/settings/integrations. Billed $2 per 1,000 transcripts.",
+          "isRequired": true,
+          "isSecret": true,
+          "placeholder": "apify_api_..."
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token as 'Bearer <APIFY_TOKEN>', or sign in with Apify OAuth",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
