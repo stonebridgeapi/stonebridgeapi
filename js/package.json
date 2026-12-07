@@ -3,11 +3,33 @@
   "version": "0.1.0",
   "mcpName": "io.github.stonebridgeapi/youtube-transcript",
   "description": "YouTube transcripts that work from Vercel, AWS Lambda, Cloud Run, Render and Railway. Drop-in for the youtube-transcript package when YouTube blocks your server.",
-  "keywords": ["youtube", "youtube-transcript", "transcript", "captions", "subtitles", "srt", "vtt", "vercel", "nextjs", "serverless", "rag", "llm", "ai", "apify", "mcp", "mcp-server", "model-context-protocol"],
+  "keywords": [
+    "youtube",
+    "youtube-transcript",
+    "transcript",
+    "captions",
+    "subtitles",
+    "srt",
+    "vtt",
+    "vercel",
+    "nextjs",
+    "serverless",
+    "rag",
+    "llm",
+    "ai",
+    "apify",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol"
+  ],
   "license": "MIT",
   "author": "Stonebridge API",
   "homepage": "https://stonebridgeapi.com",
-  "repository": { "type": "git", "url": "git+https://github.com/stonebridgeapi/stonebridgeapi.git", "directory": "js" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stonebridgeapi/stonebridgeapi.git",
+    "directory": "js"
+  },
   "bugs": "https://github.com/stonebridgeapi/stonebridgeapi/issues",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -15,13 +37,29 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" },
-      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
-  "bin": { "stonebridgeapi": "./bin/cli.mjs", "stonebridgeapi-mcp": "./bin/mcp.mjs" },
-  "files": ["dist", "bin", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "bin": {
+    "stonebridgeapi": "bin/cli.mjs",
+    "stonebridgeapi-mcp": "bin/mcp.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "sideEffects": false,
   "scripts": {
     "build": "node scripts/build.mjs",
