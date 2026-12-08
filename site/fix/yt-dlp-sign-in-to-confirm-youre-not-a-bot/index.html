@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix yt-dlp "Sign in to confirm you're not a bot" for subtitles</title>
+<meta name="description" content="Fix yt-dlp Sign in to confirm you're not a bot when downloading YouTube subtitles or transcripts. Fetch SRT, VTT and text with no cookies or login.">
+<link rel="canonical" href="https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:title" content="Fix yt-dlp &quot;Sign in to confirm you're not a bot&quot; for subtitles">
+<meta property="og:description" content="Fix yt-dlp Sign in to confirm you're not a bot when downloading YouTube subtitles or transcripts. Fetch SRT, VTT and text with no cookies or login.">
+<meta property="og:url" content="https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/docs.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Fix yt-dlp Sign in to confirm you're not a bot for subtitles",
+  "description": "Fix yt-dlp Sign in to confirm you're not a bot when downloading YouTube subtitles or transcripts. Fetch SRT, VTT and text with no cookies or login.",
+  "url": "https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/",
+  "author": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "mainEntityOfPage": "https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://stonebridgeapi.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fixes",
+      "item": "https://stonebridgeapi.com/fix/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "yt-dlp Sign in to confirm you're not a bot",
+      "item": "https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does yt-dlp ask me to sign in to confirm I am not a bot on a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "YouTube blocks or rate-limits requests from cloud-provider IP ranges such as AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab. The same yt-dlp command works on a laptop and fails after deploy."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Stonebridge API download video files like yt-dlp?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Stonebridge API fetches transcripts and subtitles only, including plain text, timed segments, SRT, VTT, title, channel and chapters. It does not download video files."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why avoid passing --cookies or --cookies-from-browser to yt-dlp?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "YouTube cookies expire and require exporting and refreshing, and YouTube can ban the account tied to those cookies. With Stonebridge API there are no cookies, no YouTube login and no banned accounts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I request specific subtitle languages and formats like SRT or VTT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Pass output_format=\"srt\" or \"vtt\" in Python (or outputFormat in JavaScript), along with a language preference list such as [\"de\", \"en\"]. Regional tracks like pt-BR are matched automatically."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="w">
+<a class="mark" href="/">
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
+<span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
+</a>
+<nav class="links" aria-label="Main"><a href="/fix/" class="is-current">Fixes</a><a href="/deploy/">Deploy</a><a href="/#docs">Docs</a><a href="/#pricing">Pricing</a><a href="/#agents">AI agents</a></nav>
+<div class="right"><a class="gh" href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a class="btn sm" href="https://console.apify.com/settings/integrations">Get API token</a></div>
+</div></header>
+
+<main>
+<section class="doc-hero"><div class="w">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/fix/">Fixes</a><span class="sep">/</span><span aria-current="page">yt-dlp bot check</span></nav>
+<h1>Fix <code>yt-dlp</code> "Sign in to confirm <span class="deckline">you're not a bot"</span> for subtitles</h1>
+<p class="doc-lead">When you only need YouTube subtitles or transcripts, you do not need to export browser cookies for <code>yt-dlp</code>. Replace the subtitle download call with <code>stonebridgeapi</code> so requests run on the Stonebridge Actor on Apify.</p>
+
+<div class="fix-grid">
+<div class="fix-diag">
+<div class="err-box">
+<div class="err-bar"><span class="err-label"><i></i>The error</span><span class="err-src">yt-dlp</span></div>
+<pre class="err-pre">ERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.</pre>
+</div>
+
+<div class="setup-stack">
+<div class="cmd-bar"><code id="cmd-install">pip install stonebridgeapi</code><button class="copy" type="button" data-copy-from="#cmd-install">Copy</button></div>
+<div class="cmd-bar"><code id="cmd-env">export APIFY_TOKEN=apify_api_...</code><button class="copy" type="button" data-copy-from="#cmd-env">Copy</button></div>
+</div>
+
+<div class="cta-row">
+<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
+<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
+</div>
+<p class="price-line"><strong>$2 per 1,000 transcripts.</strong> Failed lookups are free.</p>
+</div>
+
+<div class="fix-code">
+<div class="card">
+<div class="cardbar">
+<div class="tabs" role="tablist" aria-label="Fix example"><button class="tab" role="tab" aria-selected="true" aria-controls="p-srt" id="t-srt">Python (SRT)</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-vtt" id="t-vtt">Python (VTT)</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-js" id="t-js">JavaScript</button></div>
+<div class="cardbar-right"><div class="status"><i></i><b>200 OK</b></div><button class="copy" type="button" data-copy-panel>Copy</button></div>
+</div>
+<pre role="tabpanel" id="p-srt" aria-labelledby="t-srt"><span class="del">- # yt-dlp --write-subs --skip-download --sub-format srt URL</span><span class="add">+ from stonebridgeapi import get_transcript</span>
+t = get_transcript(
+    <span class="st">"https://www.youtube.com/watch?v=dQw4w9WgXcQ"</span>,
+    output_format=<span class="st">"srt"</span>,
+)
+<span class="cm"># t.srt, t.text, t.segments, t.title, t.chapters</span>
+open(<span class="st">"video.srt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>).write(t.srt)</pre>
+<pre role="tabpanel" id="p-vtt" aria-labelledby="t-vtt" hidden><span class="del">- # yt-dlp --write-subs --skip-download --sub-format vtt URL</span><span class="add">+ from stonebridgeapi import get_transcript</span>
+t = get_transcript(
+    <span class="st">"https://www.youtube.com/watch?v=dQw4w9WgXcQ"</span>,
+    output_format=<span class="st">"vtt"</span>,
+)
+open(<span class="st">"video.vtt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>).write(t.vtt)</pre>
+<pre role="tabpanel" id="p-js" aria-labelledby="t-js" hidden><span class="cm">// npm install stonebridgeapi</span>
+<span class="kw">import</span> { getTranscript } <span class="kw">from</span> <span class="st">'stonebridgeapi'</span>;
+
+<span class="kw">const</span> t = <span class="kw">await</span> getTranscript(
+  <span class="st">'https://www.youtube.com/watch?v=dQw4w9WgXcQ'</span>,
+  { outputFormat: <span class="st">'srt'</span>, language: [<span class="st">'de'</span>, <span class="st">'en'</span>] },
+);
+console.log(t.srt);</pre>
+</div>
+<p class="scope-note"><strong>Transcripts and subtitles only:</strong> Stonebridge fetches transcripts, timed segments, SRT, VTT, title, channel and chapters. It does not download video files. Set <code>APIFY_TOKEN</code> from your free Apify account (<a href="/deploy/">host guide</a>).</p>
+</div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w why-grid">
+<div class="prose">
+<h2>Why <code>yt-dlp</code> triggers the bot check on servers</h2>
+<p>YouTube blocks or rate-limits requests from cloud-provider IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions, Google Colab) and from IPs that send too many requests.</p>
+<p>When <code>yt-dlp</code> runs from a server IP, YouTube responds with the sign-in check and suggests passing <code>--cookies-from-browser</code> or <code>--cookies</code>. Using cookies puts your account at risk of being banned, and cookies expire over time.</p>
+<p>If your pipeline only needs transcripts or subtitle files rather than video files, <code>stonebridgeapi</code> replaces the subtitle step with one call. Requests run on the Stonebridge Actor on Apify, with no proxies, no cookies and no YouTube login.</p>
+</div>
+
+<div class="agent-panel">
+<span class="eyebrow">AI coding agents</span>
+<h2>Or let your AI agent do it</h2>
+<p class="lead">Paste this prompt into Claude Code, Cursor or Codex and let it swap out your subtitle fetch code.</p>
+<div class="prompt-box">
+<div class="prompt-bar">
+<span class="prompt-mark" aria-hidden="true"><i></i>&gt;_</span>
+<button class="copy" type="button" data-copy-from="#agent-prompt">Copy</button>
+</div>
+<code class="prompt-code" id="agent-prompt">My app gets YouTube transcripts and gets blocked on my server. Switch it to stonebridgeapi: install it, change the import, and read APIFY_TOKEN from the environment. Docs: https://github.com/stonebridgeapi/stonebridgeapi</code>
+</div>
+<p class="agent-foot">Need subtitles in an MCP workflow or automation? Use <code>npx -y stonebridgeapi mcp</code>, <code>https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api</code>, or the Apify app in n8n, Make or Zapier.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="w">
+<div class="sec-head">
+<h2>How Stonebridge compares to the usual workarounds</h2>
+<p class="lead">The official YouTube Data API v3 only lets you download captions for videos you own. Here is how each option compares for transcripts and subtitles.</p>
+</div>
+<div class="vs">
+<div class="vs-rail" aria-hidden="true"><span></span><span>Cost</span><span>Blocking</span><span>Account risk</span><span>Setup</span></div>
+<div class="opt"><h3>Residential proxies</h3><dl><div class="row"><dt>Cost</dt><dd>Billed per GB, paid even when a request is blocked</dd></div><div class="row"><dt>Blocking</dt><dd>Still blocked part of the time</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>Rotating residential proxy config</dd></div></dl></div>
+<div class="opt"><h3>YouTube cookies</h3><dl><div class="row"><dt>Cost</dt><dd>No per-request fee</dd></div><div class="row"><dt>Blocking</dt><dd>Cookies expire and break runs</dd></div><div class="row"><dt>Account risk</dt><dd>YouTube can ban the account</dd></div><div class="row"><dt>Setup</dt><dd>Exporting and refreshing cookies</dd></div></dl></div>
+<div class="opt"><h3>Home server</h3><dl><div class="row"><dt>Cost</dt><dd>Your time and home connection</dd></div><div class="row"><dt>Blocking</dt><dd>Breaks when you are not home</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>An evening of setup, often more</dd></div></dl></div>
+<div class="opt us"><h3>Stonebridge</h3><dl><div class="row"><dt>Cost</dt><dd>$2 per 1,000 transcripts ($0.002 each). Failed lookups cost nothing.</dd></div><div class="row"><dt>Blocking</dt><dd>Runs on the Stonebridge Actor on Apify, not your server IP</dd></div><div class="row"><dt>Account risk</dt><dd>No cookies, no YouTube login, no banned accounts</dd></div><div class="row"><dt>Setup</dt><dd>One call to get_transcript plus APIFY_TOKEN</dd></div></dl></div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w price-strip">
+<div>
+<div class="price-lock"><span class="price-num">$2</span><span class="price-unit">per 1,000 transcripts. Failed lookups are free.</span></div>
+<p class="lead">No subscription, no minimum. A 3-hour livestream costs the same $0.002 as a 30-second Short. Billed through your Apify account.</p>
+</div>
+<div class="price-actions">
+<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
+<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
+</div>
+</div></section>
+
+<section class="band" id="faq"><div class="w faq-layout">
+<h2>Questions</h2>
+<div class="faq">
+<div><h3>Why does yt-dlp ask me to sign in to confirm I am not a bot on a server?</h3><p>YouTube blocks or rate-limits requests from cloud-provider IP ranges such as AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab. The same yt-dlp command works on a laptop and fails after deploy.</p></div>
+<div><h3>Does Stonebridge API download video files like yt-dlp?</h3><p>No. Stonebridge API fetches transcripts and subtitles only, including plain text, timed segments, SRT, VTT, title, channel and chapters. It does not download video files.</p></div>
+<div><h3>Why avoid passing --cookies or --cookies-from-browser to yt-dlp?</h3><p>YouTube cookies expire and require exporting and refreshing, and YouTube can ban the account tied to those cookies. With Stonebridge API there are no cookies, no YouTube login and no banned accounts.</p></div>
+<div><h3>Can I request specific subtitle languages and formats like SRT or VTT?</h3><p>Yes. Pass output_format="srt" or "vtt" in Python (or outputFormat in JavaScript), along with a language preference list such as ["de", "en"]. Regional tracks like pt-BR are matched automatically.</p></div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w">
+<div class="related-head">
+<h2>Other YouTube transcript fixes</h2>
+<nav class="related-nav" aria-label="Related sections"><a href="/fix/">All fixes</a><a href="/deploy/">Deploy guide by host</a><a href="/">Home</a></nav>
+</div>
+<ul class="related-list">
+<li><a href="/fix/yt-dlp-http-error-429/"><span class="rel-lib">yt-dlp (subtitles)</span><span class="rel-err">Unable to download video subtitles: HTTP Error 429</span><span class="rel-arrow">Fix -&gt;</span></a></li>
+<li><a href="/fix/requestblocked/"><span class="rel-lib">youtube-transcript-api</span><span class="rel-err">youtube_transcript_api._errors.RequestBlocked</span><span class="rel-arrow">Fix -&gt;</span></a></li>
+<li><a href="/fix/ipblocked/"><span class="rel-lib">youtube-transcript-api</span><span class="rel-err">youtube_transcript_api._errors.IpBlocked</span><span class="rel-arrow">Fix -&gt;</span></a></li>
+<li><a href="/fix/youtube-transcript-too-many-requests/"><span class="rel-lib">youtube-transcript (npm)</span><span class="rel-err">YouTube is receiving too many requests from this IP</span><span class="rel-arrow">Fix -&gt;</span></a></li>
+</ul>
+</div></section>
+</main>
+
+<footer><div class="w">
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a></nav>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash = b => {
+  if (!b.dataset.label) b.dataset.label = b.textContent;
+  clearTimeout(b._t);
+  b.textContent = 'Copied';
+  b.classList.add('copied');
+  b._t = setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove('copied'); }, 1600);
+};
+async function copyText(text, b) {
+  try { await navigator.clipboard.writeText(text); flash(b); }
+  catch { b.textContent = 'Select it'; }
+}
+document.querySelectorAll('[data-copy-from]').forEach(b => b.addEventListener('click', () => copyText(document.querySelector(b.dataset.copyFrom).textContent.trim(), b)));
+document.querySelectorAll('[data-copy-panel]').forEach(b => b.addEventListener('click', () => {
+  const panel = b.closest('.card, .code').querySelector('[role=tabpanel]:not([hidden])');
+  copyText(panel.textContent.trim(), b);
+}));
+document.querySelectorAll('[role=tablist]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+    });
+  });
+});
+const topBar = document.querySelector('.top');
+if (topBar && !reduce) {
+  let tick = false;
+  const sync = () => {
+    tick = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0) topBar.style.setProperty('--scroll', Math.min(1, Math.max(0, scrollY / max)).toFixed(4));
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+  sync();
+}
+}
+</script>
+</body>
+</html>

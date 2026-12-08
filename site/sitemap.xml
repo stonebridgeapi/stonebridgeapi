@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://stonebridgeapi.com/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/requestblocked/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/ipblocked/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/youtube-transcript-too-many-requests/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/fix/yt-dlp-http-error-429/</loc>
+  </url>
+  <url>
+    <loc>https://stonebridgeapi.com/deploy/</loc>
+  </url>
+</urlset>
