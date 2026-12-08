@@ -146,6 +146,8 @@ No install at all: use the hosted Apify MCP server with this Actor as a tool, `h
 
 **$2 per 1,000 transcripts**, billed through your Apify account. Videos without captions, private videos and invalid links are free. No subscription.
 
+**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
 ## FAQ
 
 **Do I still need proxies?** No.

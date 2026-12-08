@@ -352,6 +352,11 @@ h3{
   text-underline-offset:4px;
 }
 .vibe:hover{color:var(--ink);text-decoration-color:var(--accent)}
+.free{margin:16px 0 0;font-size:14px;color:var(--ink2)}
+.free b{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.free + .vibe{margin-top:10px}
+.free-line{margin:0 0 14px;max-width:34em;font-size:16px;line-height:1.5;color:var(--ink2)}
+.free-line b{color:var(--ink);font-weight:600}
 
 /* Code Instruments (Hero & Docs) */
 .card,.code{
@@ -1467,7 +1472,7 @@ footer a:hover{color:var(--accent)}
 .deckline{animation:rule .95s var(--ease-deck) .58s both}
 .hero .sub{animation:rise .72s var(--ease-out) .08s both}
 .hero .cta{animation:rise .72s var(--ease-out) .15s both}
-.hero .vibe{animation:rise .72s var(--ease-out) .21s both}
+.hero .vibe,.hero .free{animation:rise .72s var(--ease-out) .21s both}
 .hero .card{animation:rise .82s var(--ease-out) .18s both}
 .art img{animation:pull 1.3s var(--ease-deck) .26s both}
 .tele{animation:fade .55s ease 1.2s both}
@@ -1681,6 +1686,7 @@ footer a:hover{color:var(--accent)}
 <code>pip install stonebridgeapi</code><button class="copy" type="button" data-copy-from="#inst code">Copy</button>
 </div>
 </div>
+<p class="free"><b>First 2,500 transcripts a month free.</b></p>
 <a class="vibe" href="#agents">Using Claude Code or Cursor? Paste one prompt and it does the switch →</a>
 </div>
 <div class="card" aria-label="Code example">
@@ -1871,6 +1877,7 @@ claude mcp add youtube-transcript \
 <section class="band" id="pricing"><div class="w price">
 <div>
 <h2 class="lock"><span class="serif">$2</span><span>per 1,000 transcripts. That’s it.</span></h2>
+<p class="free-line"><b>Your first 2,500 transcripts every month are free.</b> Apify’s free plan includes $5 of usage a month, and that covers them.</p>
 <p class="lead">No subscription, no bandwidth bills, no minimum. You pay only for transcripts you actually get. A 3-hour livestream costs the same $0.002 as a 30-second Short.</p>
 <a class="btn" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Start on Apify</a>
 </div>

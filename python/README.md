@@ -118,6 +118,8 @@ stonebridgeapi dQw4w9WgXcQ kJQP7kiw5Fk --format json
 
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
+**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
 ## FAQ
 
 **Does it work on Vercel / AWS Lambda / Cloud Run?** Yes. Your server only talks to `api.apify.com` over HTTPS; YouTube never sees your IP.
