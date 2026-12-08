@@ -8,7 +8,7 @@
 <meta name="description" content="YouTube transcript API for AWS, Vercel, Render and every cloud server. Fixes RequestBlocked, IpBlocked and 'Sign in to confirm you're not a bot'. Drop-in Python and npm packages. $2 per 1,000 transcripts.">
 <link rel="canonical" href="https://stonebridgeapi.com/">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c8381b%7D@media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Crect class='d' x='1' y='4.5' width='26' height='2.4'/%3E%3Cpath class='s' d='M1 8.2H27V11A4.4 4.4 0 0 0 22.6 15.4V20.5H19.8V15.8A5.8 5.8 0 0 0 8.2 15.8V20.5H5.4V15.4A4.4 4.4 0 0 0 1 11Z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
 <meta property="og:title" content="Stonebridge API: YouTube transcripts that work from servers">
 <meta property="og:description" content="Fix RequestBlocked and IpBlocked from youtube-transcript-api on AWS, Vercel and Render. Change one import.">
 <meta property="og:url" content="https://stonebridgeapi.com/">
@@ -181,7 +181,7 @@ h3{
   color:var(--ink);
 }
 .mark:hover{color:var(--ink)}
-.mark svg{width:24px;height:20px;flex:none;display:block}
+.mark svg{width:30px;height:18px;flex:none;display:block}
 .wordmark{display:inline-flex;align-items:baseline;gap:7px;line-height:1}
 .word-name{
   font-family:Newsreader,Georgia,serif;
@@ -1446,7 +1446,7 @@ footer .w{
   align-items:center;
   gap:12px;
 }
-.foot-id svg{width:18px;height:15px;flex:none;opacity:.85}
+.foot-id svg{width:22px;height:13px;flex:none}
 footer nav{
   display:flex;
   flex-wrap:wrap;
@@ -1661,10 +1661,7 @@ footer a:hover{color:var(--accent)}
 <body>
 <header class="top"><div class="w">
 <a class="mark" href="/">
-<svg viewBox="0 0 28 24" aria-hidden="true">
-<rect x="1" y="4.5" width="26" height="2.4" fill="var(--accent)"/>
-<path d="M1 8.2H27V11A4.4 4.4 0 0 0 22.6 15.4V20.5H19.8V15.8A5.8 5.8 0 0 0 8.2 15.8V20.5H5.4V15.4A4.4 4.4 0 0 0 1 11Z" fill="currentColor"/>
-</svg>
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
 <span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
 </a>
 <nav class="links" aria-label="Main"><a href="#errors">Errors</a><a href="#docs">Docs</a><a href="#pricing">Pricing</a><a href="#agents">AI agents</a></nav>
@@ -1949,7 +1946,7 @@ claude mcp add youtube-transcript \
 </main>
 
 <footer><div class="w">
-<span class="foot-id"><svg viewBox="0 0 28 24" aria-hidden="true"><rect x="1" y="4.5" width="26" height="2.4" fill="var(--accent)"/><path d="M1 8.2H27V11A4.4 4.4 0 0 0 22.6 15.4V20.5H19.8V15.8A5.8 5.8 0 0 0 8.2 15.8V20.5H5.4V15.4A4.4 4.4 0 0 0 1 11Z" fill="currentColor"/></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
 <nav aria-label="Footer"><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/stonebridgeapi/stonebridgeapi/issues">Contact</a></nav>
 </div></footer>
 
