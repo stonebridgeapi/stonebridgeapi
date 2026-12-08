@@ -154,6 +154,8 @@ No dependencies. Node 18+, Bun, Deno and edge runtimes (anything with `fetch`). 
 
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
+**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
 ## Links
 
 - Apify Actor (also usable from n8n, Make, Zapier and the Apify MCP server): https://apify.com/stonebridgeapi/youtube-transcript-api
