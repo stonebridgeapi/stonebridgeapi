@@ -1,0 +1,19 @@
+{
+  "name": "stonebridgeapi-youtube",
+  "version": "0.2.0",
+  "description": "YouTube transcripts, search, comments and video details that keep working from servers. No proxies.",
+  "settings": [
+    {
+      "name": "Apify API token",
+      "description": "Free account token from https://console.apify.com/settings/integrations",
+      "envVar": "APIFY_TOKEN",
+      "sensitive": true
+    }
+  ],
+  "mcpServers": {
+    "youtube": {
+      "command": "npx",
+      "args": ["-y", "stonebridgeapi", "mcp"]
+    }
+  }
+}
