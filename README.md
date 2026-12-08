@@ -1,4 +1,4 @@
-# Stonebridge API: YouTube transcripts that work from servers
+# Stonebridge API: YouTube transcripts, search, comments and video details that work from servers
 
 **Fix for `RequestBlocked`, `IpBlocked`, `Sign in to confirm you're not a bot` and `HTTP Error 429` when fetching YouTube transcripts from AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku or GitHub Actions.**
 
@@ -81,6 +81,19 @@ console.log(t.title, t.language, t.text);
 
 Drop-in for the `youtube-transcript` package: `import { YoutubeTranscript } from 'stonebridgeapi'`. Works on Vercel, Netlify, Lambda, Cloud Run, Bun and Deno. More: [js/README.md](js/README.md)
 
+## More YouTube data
+
+Same token, same packages:
+
+| Product | Python | JavaScript | Price |
+|---|---|---|---|
+| [Search + transcripts](https://apify.com/stonebridgeapi/youtube-search-scraper) | `search("n8n tutorial", 20)` | `searchVideos('n8n tutorial', { maxResults: 20 })` | $1.50 / 1,000 results |
+| [Comments](https://apify.com/stonebridgeapi/youtube-comments-scraper) | `comments("dQw4w9WgXcQ", 500)` | `getComments('dQw4w9WgXcQ', { maxComments: 500 })` | $1 / 1,000 comments |
+| [Video details](https://apify.com/stonebridgeapi/youtube-video-details-scraper) | `video_details(["@freecodecamp"])` | `getVideoDetails(['@freecodecamp'])` | $1.50 / 1,000 videos |
+| [Channel transcripts](https://apify.com/stonebridgeapi/youtube-channel-transcripts) | `channel_transcripts("@freecodecamp", 10)` | `getChannelTranscripts('@freecodecamp', { maxVideos: 10 })` | $2 / 1,000 transcripts |
+
+Channel links can be `https://www.youtube.com/@name` (add `/videos`, `/shorts` or `/streams` for one tab), `/channel/UC...` or a playlist link.
+
 ## REST API
 
 Any language, one request:
@@ -110,7 +123,16 @@ Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en
 
 ## Use as an MCP server
 
-Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working where direct YouTube scraping gets blocked:
+
+| Tool | What it does |
+|---|---|
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcripts` | Up to 50 transcripts per call |
+| `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
+| `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |
+| `get_youtube_video_details` | Exact views and likes, comment count, date, length, description, subscribers; also for a whole channel |
+| `get_youtube_channel_transcripts` | Transcripts of a channel's or playlist's newest videos |
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
 
@@ -136,11 +158,11 @@ claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebr
 
 `npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
 
-No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 
 ## No-code
 
-**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api`.
+**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api` (or `youtube-search-scraper`, `youtube-comments-scraper`, `youtube-video-details-scraper`, `youtube-channel-transcripts`).
 
 ## Pricing
 

@@ -1,6 +1,7 @@
-"""YouTube transcripts that work from servers (AWS, GCP, Vercel, Render, Railway, Fly.io).
+"""YouTube transcripts, search, comments and video details that work from servers
+(AWS, GCP, Vercel, Render, Railway, Fly.io).
 
-Two ways to use it:
+Two ways to get transcripts:
 
     # 1. Drop-in for youtube-transcript-api: change only the import.
     from stonebridgeapi import YouTubeTranscriptApi
@@ -10,6 +11,14 @@ Two ways to use it:
     from stonebridgeapi import get_transcript
     t = get_transcript("https://youtu.be/dQw4w9WgXcQ")
     print(t.text)
+
+More YouTube data, same token:
+
+    from stonebridgeapi import search, comments, video_details, channel_transcripts
+    videos = search("n8n tutorial", 20, upload_date="month", include_transcripts=True)
+    rows = comments("dQw4w9WgXcQ", 500, sort_by="newest")
+    stats = video_details(["https://www.youtube.com/@freecodecamp/videos"], max_videos_per_source=50)
+    texts = channel_transcripts("https://www.youtube.com/@freecodecamp", 10)
 
 Needs an Apify API token in the APIFY_TOKEN environment variable.
 """
@@ -31,7 +40,7 @@ from ._errors import (
     YouTubeTranscriptApiException,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "get_transcript", "get_transcripts", "Transcript", "Segment", "Chapter",
@@ -39,6 +48,7 @@ __all__ = [
     "StonebridgeError", "AuthenticationError", "InsufficientCreditError",
     "YouTubeTranscriptApiException", "CouldNotRetrieveTranscript", "TranscriptsDisabled",
     "NoTranscriptFound", "InvalidVideoId", "VideoUnavailable", "Client", "__version__",
+    "search", "comments", "video_details", "channel_transcripts", "ACTORS",
 ]
 
 _LANG_NAMES = {
@@ -290,3 +300,8 @@ class YouTubeTranscriptApi:
             "list() is not supported. Pass the languages you want to fetch(), in order of preference; "
             "the first one the video has is returned."
         )
+
+
+# ---- more YouTube data -------------------------------------------------------
+
+from ._data import ACTORS, channel_transcripts, comments, search, video_details  # noqa: E402

@@ -1716,7 +1716,12 @@ $ claude <span class="st">"Switch my YouTube
 npx -y stonebridgeapi mcp
 <span class="cm"># or the hosted server</span>
 <span class="st">https://mcp.apify.com?tools=
-  stonebridgeapi/youtube-transcript-api</span></pre>
+  stonebridgeapi/youtube-transcript-api,
+  stonebridgeapi/youtube-search-scraper,
+  stonebridgeapi/youtube-comments-scraper,
+  stonebridgeapi/youtube-video-details-scraper,
+  stonebridgeapi/youtube-channel-transcripts</span>
+<span class="cm"># paste it as one line, no spaces</span></pre>
 </div>
 </section>
 
@@ -1922,14 +1927,14 @@ claude mcp add youtube-transcript \
 </div>
 </div>
 <div class="agent-sub">
-<p class="lead">Want your agent to read YouTube videos itself? One command adds a transcript tool to Claude, Cursor or any MCP client: <code>npx -y stonebridgeapi mcp</code>. In n8n, Make or Zapier, pick it from the Apify app.</p>
+<p class="lead">Want your agent to use YouTube itself? One command gives Claude, Cursor or any MCP client six YouTube tools: transcripts, search, comments, video details and whole channels. <code>npx -y stonebridgeapi mcp</code>. In n8n, Make or Zapier, pick it from the Apify app.</p>
 </div>
 <div class="cards">
 <div class="step"><h3>MCP server</h3><p>Run <code>npx -y stonebridgeapi mcp</code> with <code>APIFY_TOKEN</code> set, or connect to the hosted Apify MCP URL below.</p></div>
 <div class="step"><h3>n8n, Make, Zapier</h3><p>Add the Apify app and pick <code>stonebridgeapi/youtube-transcript-api</code>. Every result is a row you can map.</p></div>
 <div class="step"><h3>No code at all</h3><p><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Run it on Apify</a>: paste video links in the browser and download JSON, CSV or Excel.</p></div>
 </div>
-<div class="url"><code id="mcp-url">https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api</code><button class="copy" type="button" data-copy-from="#mcp-url">Copy</button></div>
+<div class="url"><code id="mcp-url">https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts</code><button class="copy" type="button" data-copy-from="#mcp-url">Copy</button></div>
 </div></section>
 
 <section class="band" id="more"><div class="w">

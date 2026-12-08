@@ -6,6 +6,8 @@ Get the transcript of any YouTube video from **Vercel, Netlify, AWS Lambda, Clou
 npm install stonebridgeapi
 ```
 
+The same package also does YouTube **search, comments, video details and whole-channel transcripts**: see [More YouTube data](#more-youtube-data).
+
 Using the `youtube-transcript` package? Change one line:
 
 ```diff
@@ -106,9 +108,47 @@ npx stonebridgeapi https://youtu.be/dQw4w9WgXcQ
 npx stonebridgeapi dQw4w9WgXcQ --lang de,en --format srt > rick.srt
 ```
 
+## More YouTube data
+
+The same token runs these. Each call starts a run on Apify, waits for it (no time limit) and returns plain objects.
+
+```ts
+import { searchVideos, getComments, getVideoDetails, getChannelTranscripts } from 'stonebridgeapi';
+
+// Search, with the full transcript of each video ($1.50 / 1,000 results + $2 / 1,000 transcripts)
+const videos = await searchVideos('n8n tutorial', { maxResults: 20, uploadDate: 'month', sortBy: 'views', includeTranscripts: true });
+
+// Comments and replies ($1 / 1,000)
+const comments = await getComments('dQw4w9WgXcQ', { maxComments: 500, sortBy: 'newest', includeReplies: true });
+
+// Video details for videos or a whole channel ($1.50 / 1,000 videos)
+const stats = await getVideoDetails(['https://www.youtube.com/@freecodecamp/videos'], { maxVideosPerSource: 50 });
+
+// Every transcript from a channel or playlist, newest first ($2 / 1,000)
+const transcripts = await getChannelTranscripts('https://www.youtube.com/@freecodecamp', { maxVideos: 10, language: 'en' });
+```
+
+| Function | Main options |
+|---|---|
+| `searchVideos(queries, opts)` | `maxResults` (20), `sortBy` (`relevance`, `views`), `uploadDate` (`hour`, `today`, `week`, `month`, `year`), `duration` (`short`, `medium`, `long`), `includeShorts`, `onlyWithCaptions`, `onlyLive`, `includeTranscripts`, `transcriptLanguage` |
+| `getComments(videos, opts)` | `maxComments` (100), `sortBy` (`top`, `newest`), `includeReplies`, `maxRepliesPerComment` |
+| `getVideoDetails(videos, opts)` | `maxVideosPerSource` (100), `includeTranscripts`, `transcriptLanguage` |
+| `getChannelTranscripts(channels, opts)` | `maxVideos` (20), `language`, `outputFormat` (`text`) |
+
+Every function also takes `maxChargeUsd` (stop the run at that spend) and `token`. Full types ship with the package. Videos, channels and playlists can be links, IDs or `@handles`.
+
 ## Use as an MCP server
 
-Give Claude, Cursor, VS Code or any MCP client a YouTube transcript tool that keeps working where direct YouTube scraping gets blocked. Two tools: `get_youtube_transcript` (one video, any language, text / segments / SRT / VTT, optional timestamps) and `get_youtube_transcripts` (up to 50 videos per call).
+Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working where direct YouTube scraping gets blocked:
+
+| Tool | What it does |
+|---|---|
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcripts` | Up to 50 transcripts per call |
+| `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
+| `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |
+| `get_youtube_video_details` | Exact views and likes, comment count, date, length, description, subscribers; also for a whole channel |
+| `get_youtube_channel_transcripts` | Transcripts of a channel's or playlist's newest videos |
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
 
@@ -134,7 +174,7 @@ claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebr
 
 `npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
 
-No install at all: use the hosted Apify MCP server with this Actor as a tool, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 
 ## Options
 
@@ -155,6 +195,8 @@ No dependencies. Node 18+, Bun, Deno and edge runtimes (anything with `fetch`). 
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
 **Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
+Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos.
 
 ## Links
 

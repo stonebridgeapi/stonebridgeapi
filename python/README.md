@@ -8,6 +8,8 @@ Get the transcript of any YouTube video from **AWS, Google Cloud, Azure, Vercel,
 pip install stonebridgeapi
 ```
 
+The same package also does YouTube **search, comments, video details and whole-channel transcripts**: see [More YouTube data](#more-youtube-data).
+
 Already using `youtube-transcript-api`? Change one line:
 
 ```diff
@@ -99,6 +101,40 @@ open("video.srt", "w", encoding="utf-8").write(t.srt)
 
 Accepted inputs: 11-character video IDs, `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/` and `m.youtube.com` links.
 
+## More YouTube data
+
+The same token runs these. Each call starts a run on Apify, waits for it (no time limit) and returns plain dicts you can pass to `pandas.DataFrame(rows)`.
+
+```python
+from stonebridgeapi import search, comments, video_details, channel_transcripts
+
+# Search, with the full transcript of each video ($1.50 / 1,000 results + $2 / 1,000 transcripts)
+videos = search("n8n tutorial", 20, upload_date="month", sort_by="views", include_transcripts=True)
+for v in videos:
+    print(v["rank"], v["title"], v["viewCount"], v.get("transcriptStatus"))
+
+# Comments and replies ($1 / 1,000)
+rows = comments("https://www.youtube.com/watch?v=dQw4w9WgXcQ", 500, sort_by="newest", include_replies=True)
+print(rows[0]["author"], rows[0]["likeCount"], rows[0]["text"])
+
+# Video details for videos or a whole channel ($1.50 / 1,000 videos)
+stats = video_details(["https://www.youtube.com/@freecodecamp/videos"], max_videos_per_source=50)
+print(stats[0]["title"], stats[0]["viewCount"], stats[0]["likeCount"], stats[0]["publishDate"])
+
+# Every transcript from a channel or playlist, newest first ($2 / 1,000)
+for t in channel_transcripts("https://www.youtube.com/@freecodecamp", 10, "en"):
+    print(t.title, t.ok, len(t.text))
+```
+
+| Function | Main options |
+|---|---|
+| `search(queries, max_results=20)` | `sort_by` (`relevance`, `views`), `upload_date` (`hour`, `today`, `week`, `month`, `year`), `duration` (`short`, `medium`, `long`), `include_shorts`, `only_with_captions`, `only_live`, `include_transcripts`, `transcript_language` |
+| `comments(videos, max_comments=100)` | `sort_by` (`top`, `newest`), `include_replies`, `max_replies_per_comment` |
+| `video_details(videos)` | `max_videos_per_source`, `include_transcripts`, `transcript_language` |
+| `channel_transcripts(channels, max_videos=20, language=None)` | `output_format` (`text`, `segments`, `srt`, `vtt`, `all`) |
+
+Every function also takes `max_charge_usd` (stop the run at that spend) and `token`. Videos, channels and playlists can be links, IDs or `@handles`.
+
 ## Command line
 
 ```bash
@@ -119,6 +155,8 @@ stonebridgeapi dQw4w9WgXcQ kJQP7kiw5Fk --format json
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
 **Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
+Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos.
 
 ## FAQ
 
