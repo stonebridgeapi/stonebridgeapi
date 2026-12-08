@@ -415,18 +415,16 @@ h3{font-size:16.5px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;text-wr
 /* Viaduct Plate — unobstructed engraving + crisp docked telemetry strip */
 .plate{
   margin:0 0 72px;
-  border-radius:14px;
-  overflow:hidden;
-  border:1px solid var(--border);
-  background:var(--stone);
-  box-shadow:var(--shadow-soft);
 }
 .plate-stage{
   position:relative;
   aspect-ratio:1376/590;
   min-height:220px;
   overflow:hidden;
-  background:var(--stone);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 9%,#000 84%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 9%,#000 84%,transparent 100%);
+  mask-composite:intersect;
 }
 .art,.art picture,.art img{
   position:absolute;
@@ -454,28 +452,31 @@ h3{font-size:16.5px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;text-wr
 .tele{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  background:light-dark(#151412,#141311);
-  border-top:1px solid light-dark(#292723,#2b2926);
-  color:#f3f0ea;
+  max-width:920px;
+  margin:4px auto 0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  color:var(--ink);
   font:500 13px/1.4 "IBM Plex Mono",monospace;
   font-variant-numeric:tabular-nums;
 }
 .tele div{
   padding:14px 22px;
-  border-left:1px solid rgba(255,255,255,.1);
+  border-left:1px solid var(--border);
   display:flex;
+  justify-content:center;
   align-items:baseline;
   gap:8px;
 }
 .tele div:first-child{border-left:0}
-.tele b{font-weight:500;color:#fff;white-space:nowrap}
-.tele span{color:#aba59b}
+.tele b{font-weight:500;color:var(--accent);white-space:nowrap}
+.tele span{color:var(--ink2)}
 
 /* Bands */
 .band{padding-block:clamp(60px,7vw,96px);border-top:1px solid var(--border)}
 .band.alt{background:var(--bg2)}
 .lead{color:var(--ink2);font-size:17px;line-height:1.58;max-width:45em;margin-bottom:32px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto;overflow-y:hidden}
 
 /* Errors table */
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -1161,8 +1162,9 @@ footer a:hover{color:var(--ink)}
 
   .plate{margin-bottom:48px}
   .plate-stage{aspect-ratio:16/10;min-height:190px}
+  .plate-stage{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(180deg,transparent 0,#000 7%,#000 86%,transparent 100%)}
   .tele{grid-template-columns:minmax(0,1fr)}
-  .tele div{border-left:0;border-top:1px solid rgba(255,255,255,.09);padding:11px 16px;font-size:12.5px}
+  .tele div{border-left:0;border-top:1px solid var(--border);padding:11px 4px;font-size:12.5px;justify-content:flex-start}
   .tele div:first-child{border-top:0}
 
   .stack thead{display:none}
