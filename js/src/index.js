@@ -1,7 +1,8 @@
-// stonebridgeapi: YouTube transcripts that work from servers (Vercel, AWS Lambda, Cloud Run, Render, Railway, Fly.io).
+// stonebridgeapi: YouTube transcripts, search, comments and video details that work from servers
+// (Vercel, AWS Lambda, Cloud Run, Render, Railway, Fly.io).
 // No dependencies. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;
@@ -201,4 +202,152 @@ export class YoutubeTranscript {
 
 export const fetchTranscript = (videoId, config) => YoutubeTranscript.fetchTranscript(videoId, config);
 
-export default { getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION };
+// ---- more YouTube data: search, comments, video details, channel transcripts ----
+
+export const ACTORS = {
+  transcripts: 'stonebridgeapi~youtube-transcript-api',
+  channelTranscripts: 'stonebridgeapi~youtube-channel-transcripts',
+  search: 'stonebridgeapi~youtube-search-scraper',
+  comments: 'stonebridgeapi~youtube-comments-scraper',
+  videoDetails: 'stonebridgeapi~youtube-video-details-scraper',
+};
+const RUNNING = new Set(['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING']);
+
+async function apiCall(fetchImpl, method, url, auth, body, timeoutMs) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  let res;
+  try {
+    res = await fetchImpl(url, {
+      method,
+      headers: { Authorization: `Bearer ${auth}`, 'Content-Type': 'application/json', 'User-Agent': `stonebridgeapi-js/${VERSION}` },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: ctrl?.signal,
+    });
+  } catch (e) {
+    throw new StonebridgeError(`Could not reach the Apify API: ${e?.message ?? e}`);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json())?.error?.message ?? ''; } catch { /* ignore */ }
+    if (res.status === 401) throw new AuthenticationError(`The API token was rejected (HTTP 401). ${TOKEN_HELP}`);
+    if (res.status === 402) throw new InsufficientCreditError(`Your Apify account is out of credit (HTTP 402). Check your plan and usage at https://console.apify.com/billing. ${detail}`.trim());
+    throw new StonebridgeError(`Apify API returned HTTP ${res.status}. ${detail}`.trim());
+  }
+  return res.json();
+}
+
+/**
+ * Runs any Stonebridge Actor, waits for it to finish (no 300-second limit) and returns all result items.
+ * @param {string} actorId e.g. ACTORS.comments
+ * @param {object} input the Actor input
+ * @param {object} [options] { token, fetch, baseUrl, maxChargeUsd, pollTimeoutMs }
+ */
+export async function callActor(actorId, input, options = {}) {
+  const { token, fetch: fetchImpl = globalThis.fetch, baseUrl = defaultBaseUrl(), maxChargeUsd, pollTimeoutMs = 120_000 } = options;
+  if (typeof fetchImpl !== 'function') throw new StonebridgeError('No fetch() available. Use Node 18+ or pass { fetch }.');
+  const auth = resolveToken(token);
+  const clean = Object.fromEntries(Object.entries(input ?? {}).filter(([, v]) => v !== undefined && v !== null));
+  let url = `${baseUrl}/acts/${actorId}/runs?waitForFinish=60`;
+  if (maxChargeUsd != null) url += `&maxTotalChargeUsd=${encodeURIComponent(maxChargeUsd)}`;
+  let run = (await apiCall(fetchImpl, 'POST', url, auth, clean, pollTimeoutMs))?.data;
+  while (run && RUNNING.has(run.status)) {
+    run = (await apiCall(fetchImpl, 'GET', `${baseUrl}/actor-runs/${run.id}?waitForFinish=60`, auth, undefined, pollTimeoutMs))?.data;
+  }
+  if (!run?.id) throw new StonebridgeError('Unexpected response from the Apify API.');
+  if (run.status !== 'SUCCEEDED') {
+    throw new StonebridgeError(`The run ended with status ${run.status}. Details: https://console.apify.com/view/runs/${run.id}`);
+  }
+  const items = [];
+  for (let offset = 0; ; offset += 1000) {
+    const page = await apiCall(fetchImpl, 'GET', `${baseUrl}/datasets/${run.defaultDatasetId}/items?clean=true&offset=${offset}&limit=1000`, auth, undefined, pollTimeoutMs);
+    if (!Array.isArray(page)) throw new StonebridgeError('Unexpected dataset response from the Apify API.');
+    items.push(...page);
+    if (page.length < 1000) break;
+  }
+  return items;
+}
+
+function list(v) {
+  return (Array.isArray(v) ? v : [v]).filter((x) => x != null && String(x).trim()).map((x) => String(x).trim());
+}
+function pick(options, names) {
+  return Object.fromEntries(names.filter((n) => options[n] !== undefined).map((n) => [n, options[n]]));
+}
+const CALL_OPTS = ['token', 'fetch', 'baseUrl', 'maxChargeUsd', 'pollTimeoutMs'];
+
+/**
+ * Search YouTube. One result per video, optionally with its full transcript.
+ * $1.50 per 1,000 results, plus $2 per 1,000 transcripts when includeTranscripts is on.
+ * @param {string|string[]} queries
+ * @param {object} [options] { maxResults (per query, default 20), sortBy: 'relevance'|'views',
+ *   uploadDate: 'any'|'hour'|'today'|'week'|'month'|'year', duration: 'any'|'short'|'medium'|'long',
+ *   includeShorts, onlyWithCaptions, onlyLive, onlyCreativeCommons, includeTranscripts,
+ *   transcriptLanguage, transcriptFormat: 'text'|'segments'|'srt'|'vtt'|'all', token, maxChargeUsd }
+ */
+export async function searchVideos(queries, options = {}) {
+  const q = list(queries);
+  if (!q.length) return [];
+  const { maxResults = 20, transcriptLanguage, ...rest } = options;
+  return callActor(ACTORS.search, {
+    queries: q, maxResultsPerQuery: maxResults, transcriptLanguage: languageParam(transcriptLanguage),
+    ...pick(rest, ['sortBy', 'uploadDate', 'duration', 'includeShorts', 'onlyWithCaptions', 'onlyLive',
+      'onlyCreativeCommons', 'includeTranscripts', 'transcriptFormat', 'maxConcurrency']),
+  }, pick(options, CALL_OPTS));
+}
+
+/**
+ * Comments (and optionally replies) of one or more videos. $1 per 1,000 comments.
+ * @param {string|string[]} videos URLs or video IDs
+ * @param {object} [options] { maxComments (per video, default 100, replies included), sortBy: 'top'|'newest',
+ *   includeReplies, maxRepliesPerComment, token, maxChargeUsd }
+ */
+export async function getComments(videos, options = {}) {
+  const v = list(videos);
+  if (!v.length) return [];
+  return callActor(ACTORS.comments, {
+    videos: v, maxComments: options.maxComments ?? 100,
+    ...pick(options, ['sortBy', 'includeReplies', 'maxRepliesPerComment', 'maxConcurrency']),
+  }, pick(options, CALL_OPTS));
+}
+
+/**
+ * Details of videos, or of every video on a channel or playlist: exact views and likes, publish date,
+ * length, description, hashtags, comment count, channel subscribers. $1.50 per 1,000 videos.
+ * @param {string|string[]} videos video, channel or playlist links, or video IDs
+ * @param {object} [options] { maxVideosPerSource (default 100), includeTranscripts, transcriptLanguage,
+ *   transcriptFormat, token, maxChargeUsd }
+ */
+export async function getVideoDetails(videos, options = {}) {
+  const v = list(videos);
+  if (!v.length) return [];
+  return callActor(ACTORS.videoDetails, {
+    videos: v, maxVideosPerSource: options.maxVideosPerSource ?? 100,
+    transcriptLanguage: languageParam(options.transcriptLanguage),
+    ...pick(options, ['includeTranscripts', 'transcriptFormat', 'maxConcurrency']),
+  }, pick(options, CALL_OPTS));
+}
+
+/**
+ * Every transcript from one or more channels or playlists, newest first. $2 per 1,000 transcripts;
+ * listing and videos without captions are free. Results have the same shape as getTranscripts().
+ * @param {string|string[]} channels channel (@handle, /channel/UC..., /videos, /shorts, /streams) or playlist links
+ * @param {object} [options] { maxVideos (per channel, default 20), language, outputFormat, fallbackToDefault,
+ *   includeChapters, token, maxChargeUsd }
+ */
+export async function getChannelTranscripts(channels, options = {}) {
+  const v = list(channels);
+  if (!v.length) return [];
+  return callActor(ACTORS.channelTranscripts, {
+    videos: v, maxVideosPerSource: options.maxVideos ?? 20, language: languageParam(options.language),
+    outputFormat: options.outputFormat ?? 'text',
+    ...pick(options, ['fallbackToDefault', 'preferManualCaptions', 'includeMetadata', 'includeChapters', 'maxConcurrency']),
+  }, pick(options, CALL_OPTS));
+}
+
+export default {
+  getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION,
+  searchVideos, getComments, getVideoDetails, getChannelTranscripts, callActor, ACTORS,
+};

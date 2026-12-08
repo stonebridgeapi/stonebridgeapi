@@ -82,3 +82,57 @@ test('CommonJS build exports the same API', async () => {
   assert.equal(items.length, 2);
   assert.equal(cjs.default.VERSION, sb.VERSION);
 });
+
+// ---- more YouTube data (async run + poll + dataset pages) ----
+function runFetch({ items, finalStatus = 'SUCCEEDED', pollsBeforeDone = 1 }) {
+  const calls = [];
+  let polls = 0;
+  const json = (data) => ({ ok: true, status: 200, json: async () => data });
+  const f = async (url, init) => {
+    calls.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers.Authorization });
+    if (init.method === 'POST') return json({ data: { id: 'run1', status: 'RUNNING', defaultDatasetId: 'ds1' } });
+    if (url.includes('/actor-runs/run1')) {
+      polls += 1;
+      return json({ data: { id: 'run1', status: polls >= pollsBeforeDone ? finalStatus : 'RUNNING', defaultDatasetId: 'ds1' } });
+    }
+    const offset = Number(new URL(url).searchParams.get('offset'));
+    return json(items.slice(offset, offset + 1000));
+  };
+  f.calls = calls;
+  return f;
+}
+
+test('searchVideos starts a run, polls, pages the dataset and maps options', async () => {
+  const items = Array.from({ length: 1500 }, (_, i) => ({ query: 'n8n', rank: i + 1, videoId: `v${i}` }));
+  const fetch = runFetch({ items, pollsBeforeDone: 2 });
+  const res = await sb.searchVideos('n8n', { maxResults: 1500, uploadDate: 'week', includeTranscripts: true, transcriptLanguage: ['de', 'en'], maxChargeUsd: 5, token: 't', fetch });
+  assert.equal(res.length, 1500);
+  const [start, ...rest] = fetch.calls;
+  assert.match(start.url, /acts\/stonebridgeapi~youtube-search-scraper\/runs\?waitForFinish=60&maxTotalChargeUsd=5$/);
+  assert.deepEqual(start.body, { queries: ['n8n'], maxResultsPerQuery: 1500, transcriptLanguage: 'de, en', uploadDate: 'week', includeTranscripts: true });
+  assert.equal(start.auth, 'Bearer t');
+  assert.equal(rest.filter((c) => c.url.includes('/actor-runs/')).length, 2);
+  assert.equal(rest.filter((c) => c.url.includes('/datasets/ds1/items')).length, 2);
+});
+
+test('getComments, getVideoDetails, getChannelTranscripts hit the right Actors', async () => {
+  const cases = [
+    [sb.getComments, ['dQw4w9WgXcQ', { maxComments: 50, sortBy: 'newest' }], 'youtube-comments-scraper', { videos: ['dQw4w9WgXcQ'], maxComments: 50, sortBy: 'newest' }],
+    [sb.getVideoDetails, [['@freecodecamp'], {}], 'youtube-video-details-scraper', { videos: ['@freecodecamp'], maxVideosPerSource: 100 }],
+    [sb.getChannelTranscripts, ['@freecodecamp', { maxVideos: 5, language: 'en' }], 'youtube-channel-transcripts', { videos: ['@freecodecamp'], maxVideosPerSource: 5, language: 'en', outputFormat: 'text' }],
+  ];
+  for (const [fn, [arg, opts], actor, body] of cases) {
+    const fetch = runFetch({ items: [{ ok: 1 }] });
+    const res = await fn(arg, { ...opts, token: 't', fetch });
+    assert.deepEqual(res, [{ ok: 1 }]);
+    assert.match(fetch.calls[0].url, new RegExp(`stonebridgeapi~${actor}/runs`));
+    assert.deepEqual(fetch.calls[0].body, body);
+  }
+});
+
+test('failed run throws with the run link; empty input makes no call', async () => {
+  await assert.rejects(sb.getComments(['x'], { token: 't', fetch: runFetch({ items: [], finalStatus: 'FAILED' }) }), /status FAILED.*runs\/run1/);
+  const fetch = runFetch({ items: [] });
+  assert.deepEqual(await sb.searchVideos([], { token: 't', fetch }), []);
+  assert.equal(fetch.calls.length, 0);
+});

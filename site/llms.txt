@@ -7,7 +7,8 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - Python: `pip install stonebridgeapi`, then `from stonebridgeapi import YouTubeTranscriptApi` (same interface as youtube-transcript-api: `YouTubeTranscriptApi().fetch(video_id, languages=["en"])`), or `from stonebridgeapi import get_transcript`.
 - JavaScript/TypeScript: `npm install stonebridgeapi`, then `import { getTranscript } from 'stonebridgeapi'`, or `import { YoutubeTranscript } from 'stonebridgeapi'` (same interface as the youtube-transcript package).
 - REST: `POST https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items` with header `Authorization: Bearer <APIFY_TOKEN>` and body `{"videos": ["<url or id>"], "language": "en"}`.
-- MCP: `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api`
+- MCP: `npx -y stonebridgeapi mcp` (tools: get_youtube_transcript, get_youtube_transcripts, search_youtube, get_youtube_comments, get_youtube_video_details, get_youtube_channel_transcripts), or hosted: `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts`
+- More data in the same packages: Python `search()`, `comments()`, `video_details()`, `channel_transcripts()`; JS `searchVideos()`, `getComments()`, `getVideoDetails()`, `getChannelTranscripts()`.
 - Auth: an Apify API token in the `APIFY_TOKEN` environment variable (free account: https://console.apify.com/settings/integrations).
 
 ## Docs

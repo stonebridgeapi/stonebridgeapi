@@ -116,3 +116,63 @@ def test_cli_json(monkeypatch, capsys):
     monkeypatch.setattr(sb, "Client", lambda token=None: FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")]))
     assert cli_main(["dQw4w9WgXcQ", "--format", "json"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["video_id"] == "dQw4w9WgXcQ"
+
+
+# ---- more YouTube data: async run + poll + dataset pages ---------------------
+
+class RunClient(Client):
+    def __init__(self, items, final="SUCCEEDED", polls_before_done=1):
+        super().__init__(token="test-token")
+        self.items, self.final, self.left = items, final, polls_before_done
+        self.calls = []
+
+    def _request(self, method, url, token, payload=None):
+        self.calls.append((method, url, payload, token))
+        if method == "POST":
+            return {"data": {"id": "run1", "status": "RUNNING", "defaultDatasetId": "ds1"}}
+        if "/actor-runs/run1" in url:
+            self.left -= 1
+            return {"data": {"id": "run1", "status": self.final if self.left <= 0 else "RUNNING", "defaultDatasetId": "ds1"}}
+        offset = int(url.split("offset=")[1].split("&")[0])
+        return self.items[offset:offset + 1000]
+
+
+def test_search_runs_polls_and_pages():
+    items = [{"query": "n8n", "rank": i + 1, "videoId": f"v{i}"} for i in range(1500)]
+    c = RunClient(items, polls_before_done=2)
+    rows = sb.search("n8n", 1500, upload_date="week", include_transcripts=True,
+                     transcript_language=["de", "en"], max_charge_usd=5, client=c)
+    assert len(rows) == 1500
+    method, url, payload, token = c.calls[0]
+    assert method == "POST" and token == "test-token"
+    assert url.endswith("/acts/stonebridgeapi~youtube-search-scraper/runs?waitForFinish=60&maxTotalChargeUsd=5")
+    assert payload == {"queries": ["n8n"], "maxResultsPerQuery": 1500, "uploadDate": "week",
+                       "includeTranscripts": True, "transcriptLanguage": "de, en"}
+    assert sum("/actor-runs/" in u for _, u, _, _ in c.calls) == 2
+    assert sum("/datasets/ds1/items" in u for _, u, _, _ in c.calls) == 2
+
+
+def test_comments_details_channel_hit_the_right_actors():
+    c = RunClient([{"commentId": "c1"}])
+    assert sb.comments("dQw4w9WgXcQ", 50, sort_by="newest", client=c) == [{"commentId": "c1"}]
+    assert "youtube-comments-scraper/runs" in c.calls[0][1]
+    assert c.calls[0][2] == {"videos": ["dQw4w9WgXcQ"], "maxComments": 50, "sortBy": "newest"}
+
+    c = RunClient([{"status": "ok"}])
+    sb.video_details(["@freecodecamp"], client=c)
+    assert "youtube-video-details-scraper/runs" in c.calls[0][1]
+    assert c.calls[0][2] == {"videos": ["@freecodecamp"], "maxVideosPerSource": 100}
+
+    c = RunClient([OK_DE, NO_CAPS])
+    res = sb.channel_transcripts("https://www.youtube.com/@x", 5, "en", client=c)
+    assert "youtube-channel-transcripts/runs" in c.calls[0][1]
+    assert c.calls[0][2] == {"videos": ["https://www.youtube.com/@x"], "maxVideosPerSource": 5,
+                             "language": "en", "outputFormat": "text"}
+    assert [r.status for r in res] == ["ok", "no_transcript"] and res[0].segments[0].duration == 4.5
+
+
+def test_failed_run_raises_and_empty_input_makes_no_call():
+    with pytest.raises(sb.StonebridgeError, match="status FAILED.*runs/run1"):
+        sb.comments(["x"], client=RunClient([], final="FAILED"))
+    c = RunClient([])
+    assert sb.search([], client=c) == [] and c.calls == []

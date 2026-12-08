@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Stonebridge MCP server: YouTube transcripts as MCP tools, over stdio. No dependencies.
+// Stonebridge MCP server: YouTube transcripts, search, comments and video details as MCP tools, over stdio. No dependencies.
 //   npx -y stonebridgeapi mcp          (or: npx -y -p stonebridgeapi stonebridgeapi-mcp)
 // Needs APIFY_TOKEN in the environment. Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
 // Only protocol messages go to stdout; logs go to stderr.
-import { getTranscripts, AuthenticationError, StonebridgeError, VERSION } from '../dist/index.mjs';
+import {
+  getTranscripts, searchVideos, getComments, getVideoDetails, getChannelTranscripts,
+  AuthenticationError, StonebridgeError, VERSION,
+} from '../dist/index.mjs';
 
 // Anything that calls console.log must not corrupt the protocol stream.
 console.log = console.info = console.debug = console.error;
@@ -11,6 +14,10 @@ console.log = console.info = console.debug = console.error;
 const SUPPORTED_PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'];
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_BATCH = 50;
+const MAX_SEARCH = 50;
+const MAX_COMMENTS = 500;
+const MAX_CHANNEL = 25;
+const MAX_TRANSCRIPT_CHARS = 15_000;
 const FORMATS = ['text', 'segments', 'srt', 'vtt'];
 const TOKEN_ENV_VARS = ['STONEBRIDGE_API_TOKEN', 'APIFY_TOKEN', 'APIFY_API_TOKEN'];
 const TOKEN_HELP =
@@ -74,6 +81,84 @@ const TOOLS = [
       required: ['videos'],
     },
     annotations: { title: 'Get many YouTube transcripts', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'search_youtube',
+    title: 'Search YouTube',
+    description:
+      'Search YouTube like the search box and get the videos back: title, channel, views, length, upload time and link. ' +
+      'Filters for upload date, length and sort by most viewed. Set include_transcripts to also get what each video says, ' +
+      'so one call goes from a topic to the content of the top videos. Works where scraping youtube.com is blocked.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'What to search for, as you would type it on YouTube.' },
+        max_results: { type: 'integer', minimum: 1, maximum: MAX_SEARCH, default: 10, description: `How many videos to return (1 to ${MAX_SEARCH}).` },
+        sort_by: { type: 'string', enum: ['relevance', 'views'], default: 'relevance' },
+        upload_date: { type: 'string', enum: ['any', 'hour', 'today', 'week', 'month', 'year'], default: 'any', description: 'Only videos uploaded in this period. Use this to get recent videos.' },
+        duration: { type: 'string', enum: ['any', 'short', 'medium', 'long'], default: 'any', description: 'short = under 4 minutes, medium = 4 to 20, long = over 20.' },
+        include_shorts: { type: 'boolean', default: true },
+        include_transcripts: { type: 'boolean', default: false, description: 'Also return the transcript of each video (long; each is cut at about 15,000 characters).' },
+        transcript_language: { type: 'string', description: 'Preferred transcript language, e.g. "en" or "de, en".' },
+      },
+      required: ['query'],
+    },
+    annotations: { title: 'Search YouTube', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'get_youtube_comments',
+    title: 'Get YouTube comments',
+    description:
+      'Get the comments on a YouTube video: text, author, likes, reply count, posted time, and whether the creator pinned or hearted it. ' +
+      'Top comments or newest first, optionally with replies. Use it to see what viewers think, find questions and complaints, or gauge sentiment.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        video: { type: 'string', description: 'YouTube URL or 11-character video ID.' },
+        max_comments: { type: 'integer', minimum: 1, maximum: MAX_COMMENTS, default: 100, description: `How many comments, replies included (1 to ${MAX_COMMENTS}).` },
+        sort_by: { type: 'string', enum: ['top', 'newest'], default: 'top' },
+        include_replies: { type: 'boolean', default: false },
+      },
+      required: ['video'],
+    },
+    annotations: { title: 'Get YouTube comments', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'get_youtube_video_details',
+    title: 'Get YouTube video details',
+    description:
+      'Get details of YouTube videos: exact views and likes, comment count, publish date, length, full description, hashtags, ' +
+      'channel and its subscribers. Accepts video links, or a channel or playlist link to get its newest videos. ' +
+      'Use it to compare videos, check how a video or channel is doing, or read a full description.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        videos: {
+          type: 'array', items: { type: 'string' }, minItems: 1, maxItems: MAX_BATCH,
+          description: 'Video URLs or IDs, channel links (https://www.youtube.com/@name, add /videos or /shorts) or playlist links.',
+        },
+        max_videos_per_channel: { type: 'integer', minimum: 1, maximum: MAX_BATCH, default: 10, description: 'For channel and playlist links: how many of the newest videos to take.' },
+      },
+      required: ['videos'],
+    },
+    annotations: { title: 'Get YouTube video details', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'get_youtube_channel_transcripts',
+    title: 'Get transcripts from a YouTube channel',
+    description:
+      'Get the transcripts of the newest videos on a YouTube channel or playlist in one call. ' +
+      'Use it to learn what a creator, course or podcast covers, or to research a channel without listing its videos first.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        channel: { type: 'string', description: 'Channel link (https://www.youtube.com/@name; add /videos, /shorts or /streams for one tab) or playlist link.' },
+        max_videos: { type: 'integer', minimum: 1, maximum: MAX_CHANNEL, default: 5, description: `How many of the newest videos (1 to ${MAX_CHANNEL}).` },
+        ...COMMON_PROPS,
+      },
+      required: ['channel'],
+    },
+    annotations: { title: 'Get transcripts from a YouTube channel', readOnlyHint: true, openWorldHint: true },
   },
 ];
 
@@ -179,7 +264,126 @@ async function getMany(args) {
   return text([`${ok} of ${results.length} transcripts returned.`, ...blocks].join('\n\n'), ok === 0);
 }
 
-const HANDLERS = { get_youtube_transcript: getOne, get_youtube_transcripts: getMany };
+// ---------- search, comments, details, channel ----------
+
+const num = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : null);
+const clampInt = (v, lo, hi, dflt) => {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+};
+const cut = (t, max) => (t && t.length > max ? `${t.slice(0, max)}\n[cut at ${num(max)} characters; use get_youtube_transcript for the full text]` : t ?? '');
+
+async function guarded(fn) {
+  if (!hasToken()) return { error: text(TOKEN_HELP, true) };
+  try {
+    return { results: await fn() };
+  } catch (e) {
+    if (e instanceof AuthenticationError) return { error: text(`${e.message} Put the token in the "env" block of this MCP server's config.`, true) };
+    if (e instanceof StonebridgeError) return { error: text(e.message, true) };
+    throw e;
+  }
+}
+
+async function searchTool(args) {
+  const query = typeof args.query === 'string' ? args.query.trim() : '';
+  if (!query) return text('Missing "query": what to search YouTube for.', true);
+  const withTx = args.include_transcripts === true || args.include_transcripts === 'true';
+  const { results, error } = await guarded(() => searchVideos(query, {
+    maxResults: clampInt(args.max_results, 1, MAX_SEARCH, 10),
+    sortBy: args.sort_by, uploadDate: args.upload_date, duration: args.duration,
+    includeShorts: args.include_shorts === false || args.include_shorts === 'false' ? false : undefined,
+    includeTranscripts: withTx || undefined, transcriptLanguage: args.transcript_language || undefined,
+  }));
+  if (error) return error;
+  const rows = results.filter((r) => r.videoId);
+  if (!rows.length) return text(`No videos found for "${query}".`);
+  const blocks = rows.map((r, i) => {
+    const meta = [r.channelName, r.viewCountText ?? (num(r.viewCount) && `${num(r.viewCount)} views`), r.durationText, r.publishedTimeText,
+      r.isShort ? 'Short' : null, r.isLive ? 'LIVE' : null].filter(Boolean).join(' · ');
+    let b = `${i + 1}. ${r.title}\n   ${meta}\n   ${r.url}`;
+    if (r.descriptionSnippet) b += `\n   ${r.descriptionSnippet}`;
+    if (withTx) {
+      b += r.transcriptStatus === 'ok'
+        ? `\n   Transcript (${r.transcriptLanguage ?? '?'}${r.isAutoGenerated ? ', auto-generated' : ''}):\n${cut(r.transcript, MAX_TRANSCRIPT_CHARS)}`
+        : `\n   Transcript: none (${r.transcriptStatus ?? 'not available'})`;
+    }
+    return b;
+  });
+  const total = rows[0]?.estimatedTotalResults ? ` (about ${num(rows[0].estimatedTotalResults)} on YouTube)` : '';
+  return text([`${rows.length} videos for "${query}"${total}:`, ...blocks].join('\n\n'));
+}
+
+async function commentsTool(args) {
+  const video = typeof args.video === 'string' ? args.video.trim() : '';
+  if (!video) return text('Missing "video": pass a YouTube URL or an 11-character video ID.', true);
+  const { results, error } = await guarded(() => getComments([video], {
+    maxComments: clampInt(args.max_comments, 1, MAX_COMMENTS, 100), sortBy: args.sort_by,
+    includeReplies: args.include_replies === true || args.include_replies === 'true' || undefined,
+  }));
+  if (error) return error;
+  const failed = results.find((r) => r.error && !r.commentId);
+  const rows = results.filter((r) => r.commentId);
+  if (!rows.length) return text(failed ? `${video}: ${failed.error}` : `${video}: no comments.`, !!failed);
+  const lines = rows.map((c) => {
+    const tags = [c.isPinned ? 'pinned' : null, c.isHearted ? 'hearted by creator' : null, c.authorIsChannelOwner ? 'creator' : null].filter(Boolean);
+    const meta = [`${num(c.likeCount) ?? 0} likes`, c.replyCount ? `${num(c.replyCount)} replies` : null, c.publishedTimeText].filter(Boolean).join(', ');
+    return `${c.isReply ? '    reply: ' : '- '}${c.author} (${meta})${tags.length ? ` [${tags.join(', ')}]` : ''}: ${String(c.text ?? '').replace(/\s*\n\s*/g, ' / ')}`;
+  });
+  return text([`${rows.length} comments on https://www.youtube.com/watch?v=${rows[0].videoId}:`, lines.join('\n')].join('\n\n'));
+}
+
+function detailsBlock(r) {
+  if (r.status !== 'ok') return `${r.input ?? r.videoId}: ${r.status}${r.error ? ` (${r.error})` : ''}`;
+  const lines = [`Title: ${r.title}`];
+  let ch = `Channel: ${r.channelName ?? '?'}`;
+  if (r.channelSubscriberCountText) ch += ` (${r.channelSubscriberCountText})`;
+  if (Array.isArray(r.collaborators) && r.collaborators.length) ch += `; collab with ${r.collaborators.map((c) => c.channelName).join(', ')}`;
+  lines.push(ch);
+  const stats = [r.viewCount != null ? `${num(r.viewCount)} views` : null, r.likeCount != null ? `${num(r.likeCount)} likes` : null,
+    r.commentCountText ? `${r.commentCountText} comments` : null].filter(Boolean).join(', ');
+  if (stats) lines.push(`Stats: ${stats}`);
+  if (r.publishDate || r.publishDateText) lines.push(`Published: ${r.publishDate ?? r.publishDateText}`);
+  if (r.durationText) lines.push(`Length: ${r.durationText}`);
+  if (r.isLiveNow) lines.push('Live now');
+  if (r.hashtags?.length) lines.push(`Hashtags: ${r.hashtags.join(' ')}`);
+  lines.push(`Link: ${r.url}`);
+  if (r.description) lines.push(`Description:\n${cut(r.description, 3000).replace(/use get_youtube_transcript for the full text/, 'description shortened')}`);
+  return lines.join('\n');
+}
+
+async function detailsTool(args) {
+  const videos = Array.isArray(args.videos) ? args.videos.filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim()) : [];
+  if (!videos.length) return text('Missing "videos": pass YouTube video, channel or playlist links.', true);
+  if (videos.length > MAX_BATCH) return text(`Too many links (${videos.length}). Send at most ${MAX_BATCH} per call.`, true);
+  const { results, error } = await guarded(() => getVideoDetails(videos, { maxVideosPerSource: clampInt(args.max_videos_per_channel, 1, MAX_BATCH, 10) }));
+  if (error) return error;
+  if (!results.length) return text('No videos found for those links.', true);
+  const ok = results.filter((r) => r.status === 'ok').length;
+  return text([`${ok} of ${results.length} videos found.`, ...results.map((r, i) => `## ${i + 1}.\n${detailsBlock(r)}`)].join('\n\n'), ok === 0);
+}
+
+async function channelTool(args) {
+  const channel = typeof args.channel === 'string' ? args.channel.trim() : '';
+  if (!channel) return text('Missing "channel": pass a YouTube channel or playlist link.', true);
+  const { format, timestamps, options } = readCommon(args);
+  const { results, error } = await guarded(() => getChannelTranscripts([channel], {
+    maxVideos: clampInt(args.max_videos, 1, MAX_CHANNEL, 5), language: options.language,
+    outputFormat: options.outputFormat, includeChapters: false,
+  }));
+  if (error) return error;
+  if (!results.length) return text(`${channel}: no videos found.`, true);
+  const ok = results.filter((r) => r.status === 'ok').length;
+  const blocks = results.map((r, i) =>
+    r.status === 'ok'
+      ? `## ${i + 1}. ${r.title ?? r.videoId}\n${header(r)}\n\n${body(r, format, timestamps)}`
+      : `## ${i + 1}. ${r.title ?? r.videoId ?? r.input}: no transcript\n${failure(r)}`);
+  return text([`${ok} of ${results.length} videos from ${channel} have transcripts.`, ...blocks].join('\n\n'), ok === 0);
+}
+
+const HANDLERS = {
+  get_youtube_transcript: getOne, get_youtube_transcripts: getMany, search_youtube: searchTool,
+  get_youtube_comments: commentsTool, get_youtube_video_details: detailsTool, get_youtube_channel_transcripts: channelTool,
+};
 
 // ---------- JSON-RPC over stdio ----------
 
@@ -198,9 +402,12 @@ async function dispatch(method, params) {
       return {
         protocolVersion: SUPPORTED_PROTOCOLS.includes(asked) ? asked : DEFAULT_PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'stonebridgeapi', title: 'Stonebridge YouTube Transcripts', version: VERSION },
-        instructions: 'Use get_youtube_transcript (one video) or get_youtube_transcripts (up to 50) whenever you need what is said in a YouTube video. ' +
-          'They work where fetching youtube.com directly is blocked.',
+        serverInfo: { name: 'stonebridgeapi', title: 'Stonebridge YouTube', version: VERSION },
+        instructions: 'YouTube tools that work where fetching youtube.com directly is blocked. ' +
+          'What a video says: get_youtube_transcript (one) or get_youtube_transcripts (up to 50). ' +
+          'Find videos on a topic: search_youtube (set include_transcripts to read them too). ' +
+          'What viewers say: get_youtube_comments. Views, likes, dates, descriptions: get_youtube_video_details. ' +
+          'What a channel covers: get_youtube_channel_transcripts.',
       };
     }
     case 'ping':

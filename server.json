@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.stonebridgeapi/youtube-transcript",
-  "title": "YouTube Transcript (Stonebridge)",
-  "description": "Fixes YouTube blocking cloud IPs: get any video transcript from servers. No proxies or cookies.",
-  "version": "0.1.0",
+  "title": "YouTube Transcripts, Search & Comments (Stonebridge)",
+  "description": "YouTube transcripts, search, comments and video details that work from servers. No proxies.",
+  "version": "0.2.0",
   "websiteUrl": "https://stonebridgeapi.com",
   "repository": {
     "url": "https://github.com/stonebridgeapi/stonebridgeapi",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "stonebridgeapi",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "runtimeArguments": [
         {
@@ -35,7 +35,7 @@
       "environmentVariables": [
         {
           "name": "APIFY_TOKEN",
-          "description": "Apify API token. Free account: https://console.apify.com/settings/integrations. Billed $2 per 1,000 transcripts.",
+          "description": "Apify API token. Free account: https://console.apify.com/settings/integrations. Billed per result: transcripts $2/1,000, search $1.50/1,000, comments $1/1,000.",
           "isRequired": true,
           "isSecret": true,
           "placeholder": "apify_api_..."
@@ -46,7 +46,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api",
+      "url": "https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts",
       "headers": [
         {
           "name": "Authorization",
