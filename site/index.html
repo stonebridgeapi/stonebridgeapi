@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stonebridge API","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://stonebridgeapi.com/","description":"YouTube transcript API that works from cloud servers. Drop-in replacement for youtube-transcript-api (Python) and youtube-transcript (npm) when YouTube blocks your server with RequestBlocked or IpBlocked.","offers":{"@type":"Offer","price":"0.002","priceCurrency":"USD","description":"per transcript returned"},"sameAs":["https://github.com/stonebridgeapi/stonebridgeapi","https://apify.com/stonebridgeapi/youtube-transcript-api","https://pypi.org/project/stonebridgeapi/","https://www.npmjs.com/package/stonebridgeapi"]}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stonebridge API","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://stonebridgeapi.com/","description":"YouTube transcript API that works from cloud servers. Drop-in replacement for youtube-transcript-api (Python) and youtube-transcript (npm) when YouTube blocks your server with RequestBlocked or IpBlocked.","offers":{"@type":"Offer","price":"0.002","priceCurrency":"USD","description":"per transcript returned"},"sameAs":["https://github.com/stonebridgeapi/stonebridgeapi","https://apify.com/stonebridgeapi/youtube-transcript-api","https://apify.com/stonebridgeapi/youtube-channel-transcripts","https://apify.com/stonebridgeapi/youtube-search-scraper","https://apify.com/stonebridgeapi/youtube-comments-scraper","https://apify.com/stonebridgeapi/youtube-video-details-scraper","https://pypi.org/project/stonebridgeapi/","https://www.npmjs.com/package/stonebridgeapi"]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -1345,6 +1345,11 @@ input[type=range]:hover::-moz-range-thumb{border-color:var(--accent)}
 .cards .step::before{content:"0" counter(agent);margin-bottom:12px}
 .cards .step h3{font-size:20px}
 .cards .step p{max-width:none}
+#more .cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px}
+#more .step h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--rule-strong)}
+#more .step h3 a:hover{text-decoration-color:currentColor}
+@media (max-width:1100px){#more .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){#more .cards{grid-template-columns:minmax(0,1fr)}}
 
 /* Section 8 (#faq): Sticky Left Rail + Hairline Two-Column Q/A Ledger */
 .faq-layout{
@@ -1925,6 +1930,17 @@ claude mcp add youtube-transcript \
 <div class="step"><h3>No code at all</h3><p><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Run it on Apify</a>: paste video links in the browser and download JSON, CSV or Excel.</p></div>
 </div>
 <div class="url"><code id="mcp-url">https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api</code><button class="copy" type="button" data-copy-from="#mcp-url">Copy</button></div>
+</div></section>
+
+<section class="band" id="more"><div class="w">
+<h2>More YouTube data. Same token.</h2>
+<p class="lead">The same Apify token runs these too. You pay only for rows that come back.</p>
+<div class="cards">
+<div class="step"><h3><a href="https://apify.com/stonebridgeapi/youtube-channel-transcripts">Channel transcripts</a></h3><p>Every transcript from a channel or playlist in one run. $2 per 1,000.</p></div>
+<div class="step"><h3><a href="https://apify.com/stonebridgeapi/youtube-search-scraper">Search + transcripts</a></h3><p>Search results with the full transcript of each video. $1.50 per 1,000 results.</p></div>
+<div class="step"><h3><a href="https://apify.com/stonebridgeapi/youtube-comments-scraper">Comments</a></h3><p>Every comment and reply, with likes and hearts. $1 per 1,000.</p></div>
+<div class="step"><h3><a href="https://apify.com/stonebridgeapi/youtube-video-details-scraper">Video details</a></h3><p>Exact views and likes, dates and lengths for videos or whole channels. $1.50 per 1,000.</p></div>
+</div>
 </div></section>
 
 <section class="band" id="faq"><div class="w faq-layout">
