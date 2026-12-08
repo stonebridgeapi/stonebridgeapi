@@ -33,3 +33,5 @@ jobs:
           python-version: "3.12"
       - run: pip install build && python -m build python --outdir dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true   # re-running a release never fails on files already uploaded
