@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix YouTube transcript errors: RequestBlocked, IpBlocked, 429</title>
+<meta name="description" content="Fix RequestBlocked, IpBlocked, captcha and HTTP Error 429 from youtube-transcript-api, youtube-transcript and yt-dlp on cloud servers. $2 per 1,000.">
+<link rel="canonical" href="https://stonebridgeapi.com/fix/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:title" content="Fix YouTube transcript errors: RequestBlocked, IpBlocked, 429">
+<meta property="og:description" content="Fix RequestBlocked, IpBlocked, captcha and HTTP Error 429 from youtube-transcript-api, youtube-transcript and yt-dlp on cloud servers. $2 per 1,000.">
+<meta property="og:url" content="https://stonebridgeapi.com/fix/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/docs.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Fix YouTube transcript errors: RequestBlocked, IpBlocked, captcha and HTTP Error 429",
+  "description": "Fix RequestBlocked, IpBlocked, captcha and HTTP Error 429 from youtube-transcript-api, youtube-transcript and yt-dlp on cloud servers. $2 per 1,000.",
+  "url": "https://stonebridgeapi.com/fix/",
+  "author": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "mainEntityOfPage": "https://stonebridgeapi.com/fix/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://stonebridgeapi.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Fixes",
+      "item": "https://stonebridgeapi.com/fix/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do YouTube transcript libraries work locally and fail after deploy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "YouTube blocks or rate-limits requests from cloud-provider IP ranges including AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab, as well as IPs that sent too many requests."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which open-source libraries does stonebridgeapi replace?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "stonebridgeapi is a drop-in import swap for youtube-transcript-api in Python and youtube-transcript on npm, and provides get_transcript and getTranscript for SRT, VTT and plain text subtitle downloads where teams used yt-dlp."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does Stonebridge API cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "$2 per 1,000 transcripts ($0.002 each), billed through your Apify account. Lookups that fail because there are no captions, the video is private or the link is bad cost nothing. No subscription and no minimum."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need proxies, cookies or a YouTube login?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Requests run on the Stonebridge Actor on Apify rather than your server IP. There are no proxies, no cookies, no YouTube login and no banned accounts."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="w">
+<a class="mark" href="/">
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
+<span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
+</a>
+<nav class="links" aria-label="Main"><a href="/fix/" class="is-current">Fixes</a><a href="/deploy/">Deploy</a><a href="/#docs">Docs</a><a href="/#pricing">Pricing</a><a href="/#agents">AI agents</a></nav>
+<div class="right"><a class="gh" href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a class="btn sm" href="https://console.apify.com/settings/integrations">Get API token</a></div>
+</div></header>
+
+<main>
+<section class="doc-hero"><div class="w">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Fixes</span></nav>
+<h1>Fix YouTube transcript errors <span class="deckline">after you deploy</span></h1>
+<p class="doc-lead">YouTube blocks or rate-limits requests from cloud-provider IP ranges. Pick the error you are hitting in <code>youtube-transcript-api</code>, <code>youtube-transcript</code> or <code>yt-dlp</code> for the exact one-line fix.</p>
+
+<div class="cta-row" style="margin-top:20px;margin-bottom:26px">
+<div class="inst" id="inst-hub">
+<div class="seg" role="group" aria-label="Package manager"><button type="button" aria-pressed="true" data-cmd="pip install stonebridgeapi">pip</button><button type="button" aria-pressed="false" data-cmd="npm install stonebridgeapi">npm</button></div>
+<code>pip install stonebridgeapi</code><button class="copy" type="button" data-copy-from="#inst-hub code">Copy</button>
+</div>
+<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
+<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
+</div>
+
+<div class="fix-index" role="list" aria-label="YouTube transcript error fixes">
+<a class="fix-row" role="listitem" href="/fix/requestblocked/">
+<span class="lib">youtube-transcript-api<small>Python</small></span>
+<span class="err-txt">youtube_transcript_api._errors.RequestBlocked: YouTube is blocking requests from your IP.</span>
+<span class="fix-sum">Change the import to <code>from stonebridgeapi import YouTubeTranscriptApi</code>.</span>
+<span class="rel-arrow">Read fix -&gt;</span>
+</a>
+<a class="fix-row" role="listitem" href="/fix/ipblocked/">
+<span class="lib">youtube-transcript-api<small>Python</small></span>
+<span class="err-txt">youtube_transcript_api._errors.IpBlocked: Could not retrieve a transcript for the video ...</span>
+<span class="fix-sum">Change the import to <code>from stonebridgeapi import YouTubeTranscriptApi</code>.</span>
+<span class="rel-arrow">Read fix -&gt;</span>
+</a>
+<a class="fix-row" role="listitem" href="/fix/youtube-transcript-too-many-requests/">
+<span class="lib">youtube-transcript<small>npm</small></span>
+<span class="err-txt">YoutubeTranscriptError: [YoutubeTranscript] 🚨 YouTube is receiving too many requests from this IP and now requires solving a captcha to continue</span>
+<span class="fix-sum">Change the import to <code>import { YoutubeTranscript } from 'stonebridgeapi'</code>.</span>
+<span class="rel-arrow">Read fix -&gt;</span>
+</a>
+<a class="fix-row" role="listitem" href="/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/">
+<span class="lib">yt-dlp<small>Subtitles / transcripts</small></span>
+<span class="err-txt">ERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.</span>
+<span class="fix-sum">Replace subtitle downloads with <code>get_transcript(url, output_format="srt")</code>.</span>
+<span class="rel-arrow">Read fix -&gt;</span>
+</a>
+<a class="fix-row" role="listitem" href="/fix/yt-dlp-http-error-429/">
+<span class="lib">yt-dlp<small>Subtitles / transcripts</small></span>
+<span class="err-txt">yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests</span>
+<span class="fix-sum">Replace subtitle downloads with <code>get_transcript(url, output_format="vtt")</code>.</span>
+<span class="rel-arrow">Read fix -&gt;</span>
+</a>
+<a class="fix-row" role="listitem" href="/deploy/">
+<span class="lib">Cloud deploy guide<small>8 cloud hosts</small></span>
+<span class="err-txt">AWS Lambda, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions, Google Colab</span>
+<span class="fix-sum">Where to set <code>APIFY_TOKEN</code> on each cloud host.</span>
+<span class="rel-arrow">Open guide -&gt;</span>
+</a>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w why-grid">
+<div class="prose">
+<h2>One cause behind all five errors</h2>
+<p>YouTube blocks or rate-limits requests coming from cloud-provider IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions, Google Colab) and from IPs that send too many requests.</p>
+<p>Code works on a laptop and fails as soon as you deploy. Requests through <code>stonebridgeapi</code> run on the Stonebridge Actor on Apify instead of your server IP, with no proxies, no cookies, no YouTube login and no banned accounts.</p>
+<p>Note: for <code>yt-dlp</code> users, Stonebridge fetches transcripts and subtitles (text, timed segments, SRT, VTT, title, channel and chapters), not video files.</p>
+</div>
+
+<div class="agent-panel">
+<span class="eyebrow">AI coding agents</span>
+<h2>Or let your AI agent do it</h2>
+<p class="lead">Paste this prompt into Claude Code, Cursor or Codex and let it switch your app to Stonebridge.</p>
+<div class="prompt-box">
+<div class="prompt-bar">
+<span class="prompt-mark" aria-hidden="true"><i></i>&gt;_</span>
+<button class="copy" type="button" data-copy-from="#agent-prompt">Copy</button>
+</div>
+<code class="prompt-code" id="agent-prompt">My app gets YouTube transcripts and gets blocked on my server. Switch it to stonebridgeapi: install it, change the import, and read APIFY_TOKEN from the environment. Docs: https://github.com/stonebridgeapi/stonebridgeapi</code>
+</div>
+<p class="agent-foot">MCP server: run <code>npx -y stonebridgeapi mcp</code> with <code>APIFY_TOKEN</code>, or connect to <code>https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api</code>.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="w">
+<div class="sec-head">
+<h2>How Stonebridge compares to the usual workarounds</h2>
+<p class="lead">The official YouTube Data API v3 only lets you download captions for videos you own. Here is how the alternatives compare.</p>
+</div>
+<div class="vs">
+<div class="vs-rail" aria-hidden="true"><span></span><span>Cost</span><span>Blocking</span><span>Account risk</span><span>Setup</span></div>
+<div class="opt"><h3>Residential proxies</h3><dl><div class="row"><dt>Cost</dt><dd>Billed per GB, paid even when a request is blocked</dd></div><div class="row"><dt>Blocking</dt><dd>Still blocked part of the time</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>Rotating residential proxy config</dd></div></dl></div>
+<div class="opt"><h3>YouTube cookies</h3><dl><div class="row"><dt>Cost</dt><dd>No per-request fee</dd></div><div class="row"><dt>Blocking</dt><dd>Cookies expire and break runs</dd></div><div class="row"><dt>Account risk</dt><dd>YouTube can ban the account</dd></div><div class="row"><dt>Setup</dt><dd>Exporting and refreshing cookies</dd></div></dl></div>
+<div class="opt"><h3>Home server</h3><dl><div class="row"><dt>Cost</dt><dd>Your time and home connection</dd></div><div class="row"><dt>Blocking</dt><dd>Breaks when you are not home</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>An evening of setup, often more</dd></div></dl></div>
+<div class="opt us"><h3>Stonebridge</h3><dl><div class="row"><dt>Cost</dt><dd>$2 per 1,000 transcripts ($0.002 each). Failed lookups cost nothing.</dd></div><div class="row"><dt>Blocking</dt><dd>Runs on the Stonebridge Actor on Apify, not your server IP</dd></div><div class="row"><dt>Account risk</dt><dd>No cookies, no YouTube login, no banned accounts</dd></div><div class="row"><dt>Setup</dt><dd>One import change plus APIFY_TOKEN</dd></div></dl></div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w price-strip">
+<div>
+<div class="price-lock"><span class="price-num">$2</span><span class="price-unit">per 1,000 transcripts. Failed lookups are free.</span></div>
+<p class="lead">No subscription, no minimum. A 3-hour livestream costs the same $0.002 as a 30-second Short. Billed through your Apify account.</p>
+</div>
+<div class="price-actions">
+<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
+<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
+</div>
+</div></section>
+
+<section class="band" id="faq"><div class="w faq-layout">
+<h2>Questions</h2>
+<div class="faq">
+<div><h3>Why do YouTube transcript libraries work locally and fail after deploy?</h3><p>YouTube blocks or rate-limits requests from cloud-provider IP ranges including AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab, as well as IPs that sent too many requests.</p></div>
+<div><h3>Which open-source libraries does stonebridgeapi replace?</h3><p>stonebridgeapi is a drop-in import swap for youtube-transcript-api in Python and youtube-transcript on npm, and provides get_transcript and getTranscript for SRT, VTT and plain text subtitle downloads where teams used yt-dlp.</p></div>
+<div><h3>How much does Stonebridge API cost?</h3><p>$2 per 1,000 transcripts ($0.002 each), billed through your Apify account. Lookups that fail because there are no captions, the video is private or the link is bad cost nothing. No subscription and no minimum.</p></div>
+<div><h3>Do I need proxies, cookies or a YouTube login?</h3><p>No. Requests run on the Stonebridge Actor on Apify rather than your server IP. There are no proxies, no cookies, no YouTube login and no banned accounts.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="w">
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a></nav>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash = b => {
+  if (!b.dataset.label) b.dataset.label = b.textContent;
+  clearTimeout(b._t);
+  b.textContent = 'Copied';
+  b.classList.add('copied');
+  b._t = setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove('copied'); }, 1600);
+};
+async function copyText(text, b) {
+  try { await navigator.clipboard.writeText(text); flash(b); }
+  catch { b.textContent = 'Select it'; }
+}
+document.querySelectorAll('.inst').forEach(box => {
+  const code = box.querySelector('code');
+  box.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+    box.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === btn));
+    code.textContent = btn.dataset.cmd;
+  }));
+});
+document.querySelectorAll('[data-copy-from]').forEach(b => b.addEventListener('click', () => copyText(document.querySelector(b.dataset.copyFrom).textContent.trim(), b)));
+const topBar = document.querySelector('.top');
+if (topBar && !reduce) {
+  let tick = false;
+  const sync = () => {
+    tick = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0) topBar.style.setProperty('--scroll', Math.min(1, Math.max(0, scrollY / max)).toFixed(4));
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+  sync();
+}
+}
+</script>
+</body>
+</html>

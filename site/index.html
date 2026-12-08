@@ -1732,11 +1732,11 @@ npx -y stonebridgeapi mcp
 <div class="scroll"><table class="stack">
 <thead><tr><th>Library</th><th>The error you see</th><th>The change</th></tr></thead>
 <tbody>
-<tr><td class="who">youtube-transcript-api<small>Python</small></td><td class="e">youtube_transcript_api._errors.RequestBlocked: YouTube is blocking requests from your IP.</td><td><div class="cc"><code>from stonebridgeapi import YouTubeTranscriptApi</code><button type="button">Copy</button></div></td></tr>
-<tr><td class="who">youtube-transcript-api<small>Python</small></td><td class="e">youtube_transcript_api._errors.IpBlocked</td><td><div class="cc"><code>from stonebridgeapi import YouTubeTranscriptApi</code><button type="button">Copy</button></div></td></tr>
-<tr><td class="who">youtube-transcript<small>npm</small></td><td class="e">[YoutubeTranscript] YouTube is receiving too many requests from this IP and now requires solving a captcha to continue</td><td><div class="cc"><code>import { YoutubeTranscript } from 'stonebridgeapi'</code><button type="button">Copy</button></div></td></tr>
-<tr><td class="who">yt-dlp<small>subtitles</small></td><td class="e">Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.</td><td><div class="cc"><code>get_transcript(url, output_format="srt")</code><button type="button">Copy</button></div></td></tr>
-<tr><td class="who">yt-dlp<small>subtitles</small></td><td class="e">HTTP Error 429: Too Many Requests</td><td><div class="cc"><code>get_transcript(url, output_format="vtt")</code><button type="button">Copy</button></div></td></tr>
+<tr><td class="who">youtube-transcript-api<small>Python</small></td><td class="e"><a href="/fix/requestblocked/">youtube_transcript_api._errors.RequestBlocked: YouTube is blocking requests from your IP.</a></td><td><div class="cc"><code>from stonebridgeapi import YouTubeTranscriptApi</code><button type="button">Copy</button></div></td></tr>
+<tr><td class="who">youtube-transcript-api<small>Python</small></td><td class="e"><a href="/fix/ipblocked/">youtube_transcript_api._errors.IpBlocked</a></td><td><div class="cc"><code>from stonebridgeapi import YouTubeTranscriptApi</code><button type="button">Copy</button></div></td></tr>
+<tr><td class="who">youtube-transcript<small>npm</small></td><td class="e"><a href="/fix/youtube-transcript-too-many-requests/">[YoutubeTranscript] YouTube is receiving too many requests from this IP and now requires solving a captcha to continue</a></td><td><div class="cc"><code>import { YoutubeTranscript } from 'stonebridgeapi'</code><button type="button">Copy</button></div></td></tr>
+<tr><td class="who">yt-dlp<small>subtitles</small></td><td class="e"><a href="/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/">Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.</a></td><td><div class="cc"><code>get_transcript(url, output_format="srt")</code><button type="button">Copy</button></div></td></tr>
+<tr><td class="who">yt-dlp<small>subtitles</small></td><td class="e"><a href="/fix/yt-dlp-http-error-429/">HTTP Error 429: Too Many Requests</a></td><td><div class="cc"><code>get_transcript(url, output_format="vtt")</code><button type="button">Copy</button></div></td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -1947,7 +1947,7 @@ claude mcp add youtube-transcript \
 
 <footer><div class="w">
 <span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
-<nav aria-label="Footer"><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/stonebridgeapi/stonebridgeapi/issues">Contact</a></nav>
+<nav aria-label="Footer"><a href="/fix/">Fixes</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/stonebridgeapi/stonebridgeapi/issues">Contact</a></nav>
 </div></footer>
 
 <script>
