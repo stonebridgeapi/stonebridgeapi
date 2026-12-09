@@ -254,7 +254,7 @@ test('search_youtube, comments, details and channel tools', async () => {
   assert.deepEqual(lastRun.input, { queries: ['n8n'], maxResultsPerQuery: 50, uploadDate: 'week', includeTranscripts: true });
   assert.match(out, /^2 videos for "n8n" \(about 5,000 on YouTube\):/);
   assert.match(out, /1\. n8n Tutorial\n   freeCodeCamp\.org · 1,372,196 views · 3:35:08 · 11 months ago/);
-  assert.match(out, /\[cut at 15,000 characters/);
+  assert.doesNotMatch(out, /\[cut at/); // a single transcript is never cut
   assert.match(out, /Transcript: none \(no_transcript\)/);
 
   const cm = await s.request('tools/call', { name: 'get_youtube_comments', arguments: { video: 'dQw4w9WgXcQ', include_replies: true, sort_by: 'newest' } });
@@ -276,5 +276,17 @@ test('search_youtube, comments, details and channel tools', async () => {
 
   const missing = await s.request('tools/call', { name: 'search_youtube', arguments: {} });
   assert.equal(missing.result.isError, true);
+  await s.close();
+});
+
+test('multi-video answers share one output budget', async () => {
+  const long = { ...OK, text: 'y'.repeat(60_000) };
+  RUN_ITEMS['youtube-channel-transcripts'] = ['b', 'c', 'd', 'e'].map((c) => ({ ...long, videoId: c.repeat(11) }));
+  const { s } = await initialized();
+  const ch = await s.request('tools/call', { name: 'get_youtube_channel_transcripts', arguments: { channel: '@x', max_videos: 4 } });
+  const out = ch.result.content[0].text;
+  assert.ok(out.length < 72_000, `answer is ${out.length} chars`);
+  assert.equal((out.match(/\[cut at 16,000 characters to fit; call get_youtube_transcript/g) || []).length, 4);
+  RUN_ITEMS['youtube-channel-transcripts'] = [OK, NO_CAPS];
   await s.close();
 });
