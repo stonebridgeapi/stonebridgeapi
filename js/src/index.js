@@ -1,8 +1,9 @@
 // stonebridgeapi: YouTube transcripts, search, comments and video details that work from servers
 // (Vercel, AWS Lambda, Cloud Run, Render, Railway, Fly.io).
-// No dependencies. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
+// No dependencies. The youtube-transcript drop-in asks YouTube directly first and only uses
+// Stonebridge when YouTube refuses. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.3.0';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;
@@ -43,6 +44,9 @@ export class YoutubeTranscriptNotAvailableLanguageError extends YoutubeTranscrip
 }
 export class YoutubeTranscriptVideoUnavailableError extends YoutubeTranscriptError {
   constructor(videoId, result) { super(`The video is no longer available (${videoId})`, result); this.name = 'YoutubeTranscriptVideoUnavailableError'; }
+}
+export class YoutubeTranscriptTooManyRequestError extends YoutubeTranscriptError {
+  constructor(result) { super('YouTube is receiving too many requests from this IP and now requires solving a captcha to continue', result); this.name = 'YoutubeTranscriptTooManyRequestError'; }
 }
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -177,16 +181,129 @@ export async function getTranscript(video, options = {}) {
   return r;
 }
 
+// ---- direct fetch from YouTube (free; works wherever YouTube doesn't block the IP) ----
+
+const YT_CLIENT_VERSION = '20.10.38';
+const YT_PLAYER_URL = 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false';
+const YT_ANDROID_UA = `com.google.android.youtube/${YT_CLIENT_VERSION} (Linux; U; Android 14)`;
+const YT_WEB_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+function decodeEntities(text) {
+  // &amp; first: YouTube's classic captions escape entities twice (&amp;#39;).
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
+}
+
+/** Parses YouTube caption XML (srv3 `<p t d>` or classic `<text start dur>`). Times in ms. */
+export function parseCaptionXml(xml, lang) {
+  const out = [];
+  for (const m of xml.matchAll(/<p\s+t="(\d+)"\s+d="(\d+)"[^>]*>([\s\S]*?)<\/p>/g)) {
+    const words = [...m[3].matchAll(/<s[^>]*>([^<]*)<\/s>/g)].map((w) => w[1]).join('');
+    const text = decodeEntities(words || m[3].replace(/<[^>]+>/g, '')).trim();
+    if (text) out.push({ text, duration: parseInt(m[2], 10), offset: parseInt(m[1], 10), lang });
+  }
+  if (out.length) return out;
+  for (const m of xml.matchAll(/<text start="([^"]*)" dur="([^"]*)"[^>]*>([\s\S]*?)<\/text>/g)) {
+    const text = decodeEntities(m[3].replace(/<[^>]+>/g, '')).trim();
+    if (text) out.push({ text, duration: Math.round(parseFloat(m[2]) * 1000), offset: Math.round(parseFloat(m[1]) * 1000), lang });
+  }
+  return out;
+}
+
+function inlineJson(html, name) {
+  const start = html.indexOf(`var ${name} = `);
+  if (start === -1) return null;
+  let depth = 0;
+  for (let i = start + name.length + 7; i < html.length; i++) {
+    if (html[i] === '{') depth++;
+    else if (html[i] === '}' && --depth === 0) {
+      try { return JSON.parse(html.slice(start + name.length + 7, i + 1)); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+/** Asks YouTube directly. Throws the youtube-transcript error classes. */
+async function fetchDirect(id, lang, fetchImpl) {
+  let tracks;
+  try {
+    const res = await fetchImpl(YT_PLAYER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': YT_ANDROID_UA },
+      body: JSON.stringify({ context: { client: { clientName: 'ANDROID', clientVersion: YT_CLIENT_VERSION } }, videoId: id }),
+    });
+    if (res.ok) tracks = (await res.json())?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+  } catch { /* try the watch page next */ }
+  if (!Array.isArray(tracks) || !tracks.length) {
+    const page = await (await fetchImpl(`https://www.youtube.com/watch?v=${id}`, {
+      headers: { 'User-Agent': YT_WEB_UA, ...(lang ? { 'Accept-Language': lang } : {}) },
+    })).text();
+    if (page.includes('class="g-recaptcha"')) throw new YoutubeTranscriptTooManyRequestError();
+    if (!page.includes('"playabilityStatus":')) throw new YoutubeTranscriptVideoUnavailableError(id);
+    tracks = inlineJson(page, 'ytInitialPlayerResponse')?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+    if (!Array.isArray(tracks) || !tracks.length) throw new YoutubeTranscriptDisabledError(id);
+  }
+  const track = lang ? tracks.find((t) => t.languageCode === lang) : tracks[0];
+  if (!track) throw new YoutubeTranscriptNotAvailableLanguageError(lang, tracks.map((t) => t.languageCode), id);
+  let url;
+  try { url = new URL(track.baseUrl); } catch { throw new YoutubeTranscriptNotAvailableError(id); }
+  if (!url.hostname.endsWith('.youtube.com')) throw new YoutubeTranscriptNotAvailableError(id);
+  const res = await fetchImpl(url.href, { headers: { 'User-Agent': YT_WEB_UA, ...(lang ? { 'Accept-Language': lang } : {}) } });
+  if (!res.ok) throw new YoutubeTranscriptNotAvailableError(id);
+  const items = parseCaptionXml(await res.text(), lang ?? track.languageCode);
+  if (!items.length) throw new YoutubeTranscriptNotAvailableError(id);
+  return items;
+}
+
+function hasTokenFor(token) {
+  try { resolveToken(token); return true; } catch { return false; }
+}
+
+function directEnabled(direct) {
+  if (direct === false) return false;
+  const env = typeof process !== 'undefined' && process.env ? process.env : {};
+  return !/^(0|false|no|off)$/i.test(String(env.STONEBRIDGE_DIRECT ?? ''));
+}
+
+let warnedNoToken = false;
+
 /**
  * Drop-in for the `youtube-transcript` npm package:
  *   import { YoutubeTranscript } from 'stonebridgeapi';
  *   const items = await YoutubeTranscript.fetchTranscript('dQw4w9WgXcQ', { lang: 'en' });
  * Returns [{ text, duration, offset, lang }] with offset and duration in MILLISECONDS.
+ *
+ * It asks YouTube directly first, which is free. Only when YouTube refuses the request
+ * (the usual case on Vercel, Lambda, Render and other cloud servers) does it fetch the
+ * transcript through Stonebridge on your Apify token. A missing language or a bad video ID
+ * never goes to Stonebridge. Pass { direct: false } (or set STONEBRIDGE_DIRECT=0) to skip
+ * the direct attempt on servers you know are blocked.
  */
 export class YoutubeTranscript {
   static async fetchTranscript(videoId, config = {}) {
-    const { lang, fetch: fetchImpl, token } = config;
-    const [r] = await getTranscripts([videoId], {
+    const { lang, fetch: fetchImpl = globalThis.fetch, token, direct } = config;
+    const id = extractVideoId(String(videoId ?? ''));
+    if (!id) throw new YoutubeTranscriptError('Impossible to retrieve Youtube video ID.');
+    let directError = null;
+    if (directEnabled(direct)) {
+      try {
+        return await fetchDirect(id, lang, fetchImpl);
+      } catch (e) {
+        if (e instanceof YoutubeTranscriptNotAvailableLanguageError) throw e;
+        directError = e instanceof YoutubeTranscriptError ? e : new YoutubeTranscriptError(`Could not reach YouTube: ${e?.message ?? e}`);
+      }
+      if (!hasTokenFor(token)) {
+        if (!warnedNoToken && typeof console !== 'undefined') {
+          warnedNoToken = true;
+          console.warn('[stonebridgeapi] YouTube refused this request, which is normal on cloud servers. Set APIFY_TOKEN and it will be fetched through Stonebridge instead (Apify\'s free plan covers about 2,500 transcripts a month): https://console.apify.com/settings/integrations');
+        }
+        throw directError;
+      }
+    }
+    const [r] = await getTranscripts([id], {
       language: lang, fallbackToDefault: !lang, outputFormat: 'segments',
       includeMetadata: false, includeChapters: false, fetch: fetchImpl, token,
     });
@@ -348,6 +465,6 @@ export async function getChannelTranscripts(channels, options = {}) {
 }
 
 export default {
-  getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION,
+  getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION, parseCaptionXml,
   searchVideos, getComments, getVideoDetails, getChannelTranscripts, callActor, ACTORS,
 };

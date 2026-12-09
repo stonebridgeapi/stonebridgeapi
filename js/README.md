@@ -18,6 +18,8 @@ Using the `youtube-transcript` package? Change one line:
   // [{ text, duration, offset, lang }]  (offset and duration in milliseconds)
 ```
 
+It asks YouTube directly first, which costs nothing, so it keeps working on your laptop with no token. When YouTube refuses the request, which is what happens on Vercel, Lambda and other cloud servers, it fetches the transcript through Stonebridge on your `APIFY_TOKEN` instead. A missing language or a bad video ID never goes to Stonebridge, and you get the same error classes either way. On servers you know are blocked, pass `{ direct: false }` or set `STONEBRIDGE_DIRECT=0` to skip the first try and save about a second.
+
 ## The errors this fixes
 
 Code that works on localhost and breaks after deploy:
@@ -188,13 +190,15 @@ No install at all: use the hosted Apify MCP server with the Actors as tools, `ht
 | `includeChapters` | `true` | The video's chapters with start times. |
 | `token` | `APIFY_TOKEN` env | Your Apify API token. |
 
+The `YoutubeTranscript` drop-in takes `lang`, `token`, `fetch` and `direct` (default `true`: ask YouTube first).
+
 No dependencies. Node 18+, Bun, Deno and edge runtimes (anything with `fetch`). TypeScript types included.
 
 ## Pricing
 
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
-**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month. Transcripts the drop-in gets straight from YouTube cost nothing at all.
 
 Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos.
 

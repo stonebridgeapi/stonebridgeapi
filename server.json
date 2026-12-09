@@ -3,7 +3,7 @@
   "name": "io.github.stonebridgeapi/youtube-transcript",
   "title": "YouTube Transcripts, Search & Comments (Stonebridge)",
   "description": "YouTube transcripts, search, comments and video details that work from servers. No proxies.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "websiteUrl": "https://stonebridgeapi.com",
   "repository": {
     "url": "https://github.com/stonebridgeapi/stonebridgeapi",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "stonebridgeapi",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "runtimeArguments": [
         {

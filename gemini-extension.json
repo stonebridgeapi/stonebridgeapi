@@ -1,6 +1,6 @@
 {
   "name": "stonebridgeapi-youtube",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "YouTube transcripts, search, comments and video details that keep working from servers. No proxies.",
   "settings": [
     {
