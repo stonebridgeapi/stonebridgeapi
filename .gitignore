@@ -6,3 +6,5 @@ build/
 node_modules/
 *.tgz
 .pytest_cache/
+.env
+.env.*
