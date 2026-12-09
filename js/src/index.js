@@ -2,7 +2,7 @@
 // (Vercel, AWS Lambda, Cloud Run, Render, Railway, Fly.io).
 // No dependencies. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;

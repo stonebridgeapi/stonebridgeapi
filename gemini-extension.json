@@ -1,6 +1,6 @@
 {
   "name": "stonebridgeapi-youtube",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "YouTube transcripts, search, comments and video details that keep working from servers. No proxies.",
   "settings": [
     {
@@ -13,7 +13,11 @@
   "mcpServers": {
     "youtube": {
       "command": "npx",
-      "args": ["-y", "stonebridgeapi", "mcp"]
+      "args": [
+        "-y",
+        "stonebridgeapi",
+        "mcp"
+      ]
     }
   }
 }
