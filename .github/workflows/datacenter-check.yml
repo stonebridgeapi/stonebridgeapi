@@ -1,0 +1,37 @@
+name: Datacenter check
+# Manual: runs the published packages on a GitHub runner (a datacenter IP) with no token,
+# to see whether YouTube refuses the direct request there and which error comes back.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: npm package
+        run: |
+          mkdir n && cd n && npm init -y >/dev/null && npm install stonebridgeapi@latest >/dev/null
+          node -e "
+          const sb = require('stonebridgeapi');
+          (async () => {
+            for (const v of ['dQw4w9WgXcQ', 'jNQXAC9IVRw']) {
+              try { const r = await sb.fetchTranscript(v); console.log(v, 'DIRECT OK', r.length, 'lines'); }
+              catch (e) { console.log(v, 'REFUSED ->', e.name, '|', e.message.slice(0, 120)); }
+            }
+          })();"
+      - name: pip package
+        run: |
+          pip install -q stonebridgeapi
+          python -W always -c "
+          import stonebridgeapi as sb
+          for v in ['dQw4w9WgXcQ', 'jNQXAC9IVRw']:
+              try:
+                  f = sb.YouTubeTranscriptApi().fetch(v); print(v, 'DIRECT OK', len(f), 'snippets')
+              except Exception as e:
+                  print(v, 'REFUSED ->', type(e).__name__, '|', str(e).splitlines()[0][:120])
+          "
