@@ -57,12 +57,100 @@ test('getTranscript throws TranscriptError', async () => {
   await assert.rejects(sb.getTranscript('aaaaaaaaaaa', { token: 't', fetch: fakeFetch([NO_CAPS]) }), sb.TranscriptError);
 });
 
-test('youtube-transcript compatible fetchTranscript (ms)', async () => {
-  const items = await sb.YoutubeTranscript.fetchTranscript('dQw4w9WgXcQ', { lang: 'de', token: 't', fetch: fakeFetch([OK]) });
+test('youtube-transcript compatible fetchTranscript, hosted path (ms)', async () => {
+  const items = await sb.YoutubeTranscript.fetchTranscript('dQw4w9WgXcQ', { lang: 'de', token: 't', direct: false, fetch: fakeFetch([OK]) });
   assert.deepEqual(items[0], { text: 'Uns beiden', duration: 4500, offset: 18000, lang: 'de-DE' });
-  await assert.rejects(sb.fetchTranscript('kCc8FmEb1nY', { lang: 'de', token: 't', fetch: fakeFetch([NO_LANG]) }), sb.YoutubeTranscriptNotAvailableLanguageError);
-  await assert.rejects(sb.fetchTranscript('aaaaaaaaaaa', { token: 't', fetch: fakeFetch([NO_CAPS]) }), sb.YoutubeTranscriptDisabledError);
-  await assert.rejects(sb.fetchTranscript('https://example.com/x', { token: 't', fetch: fakeFetch([BAD]) }), sb.YoutubeTranscriptVideoUnavailableError);
+  await assert.rejects(sb.fetchTranscript('kCc8FmEb1nY', { lang: 'de', token: 't', direct: false, fetch: fakeFetch([NO_LANG]) }), sb.YoutubeTranscriptNotAvailableLanguageError);
+  await assert.rejects(sb.fetchTranscript('aaaaaaaaaaa', { token: 't', direct: false, fetch: fakeFetch([NO_CAPS]) }), sb.YoutubeTranscriptDisabledError);
+  // a bad link never makes a request, like youtube-transcript
+  const calls = [];
+  await assert.rejects(sb.fetchTranscript('https://example.com/x', { token: 't', fetch: fakeFetch([BAD], calls) }), sb.YoutubeTranscriptError);
+  assert.equal(calls.length, 0);
+});
+
+// ---- YouTube first, Stonebridge only when YouTube refuses ----
+
+const SRV3 = '<?xml version="1.0"?><timedtext format="3"><body><p t="1000" d="2040"><s>Never</s><s> gonna</s></p><p t="3100" d="900">give &amp; you up</p></body></timedtext>';
+const CLASSIC = '<transcript><text start="1.5" dur="2.25">Hello &amp;#39;world&amp;#39;</text></transcript>';
+const TRACKS = [{ languageCode: 'en', baseUrl: 'https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=en' },
+  { languageCode: 'de', baseUrl: 'https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=de' }];
+
+// youtube: 'ok' | 'blocked' | 'captcha' | 'network'; hosted items for the Apify call
+function ytFetch(youtube, hosted = [OK], calls = []) {
+  const f = async (url, init = {}) => {
+    calls.push(String(url));
+    if (String(url).includes('api.apify.com')) return fakeFetch(hosted)(url, init);
+    if (youtube === 'network') throw new Error('ECONNRESET');
+    if (String(url).includes('/youtubei/v1/player')) {
+      const body = youtube === 'ok' ? { captions: { playerCaptionsTracklistRenderer: { captionTracks: TRACKS } } }
+        : { playabilityStatus: { status: 'LOGIN_REQUIRED', reason: "Sign in to confirm you're not a bot" } };
+      return { ok: true, status: 200, json: async () => body };
+    }
+    if (String(url).includes('/watch?v=')) {
+      const html = youtube === 'captcha' ? '<div class="g-recaptcha"></div>'
+        : 'var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED"}};';
+      return { ok: true, status: 200, text: async () => html };
+    }
+    if (String(url).includes('/api/timedtext')) return { ok: true, status: 200, text: async () => SRV3 };
+    throw new Error('unexpected ' + url);
+  };
+  f.calls = calls;
+  return f;
+}
+
+test('direct: YouTube answers, nothing is billed', async () => {
+  const calls = [];
+  const items = await sb.fetchTranscript('https://youtu.be/dQw4w9WgXcQ', { token: 't', fetch: ytFetch('ok', [OK], calls) });
+  assert.deepEqual(items, [{ text: 'Never gonna', duration: 2040, offset: 1000, lang: 'en' }, { text: 'give & you up', duration: 900, offset: 3100, lang: 'en' }]);
+  assert.ok(!calls.some((u) => u.includes('apify')), 'no Apify call');
+  const de = await sb.fetchTranscript('dQw4w9WgXcQ', { lang: 'de', fetch: ytFetch('ok') }); // works with no token at all
+  assert.equal(de[0].lang, 'de');
+});
+
+test('direct: missing language never goes to Stonebridge', async () => {
+  const calls = [];
+  await assert.rejects(sb.fetchTranscript('dQw4w9WgXcQ', { lang: 'fr', token: 't', fetch: ytFetch('ok', [OK], calls) }), (e) => {
+    assert.ok(e instanceof sb.YoutubeTranscriptNotAvailableLanguageError);
+    assert.match(e.message, /Available languages: en, de/);
+    return true;
+  });
+  assert.ok(!calls.some((u) => u.includes('apify')));
+});
+
+test('blocked, captcha or network error falls back to Stonebridge', async () => {
+  for (const mode of ['blocked', 'captcha', 'network']) {
+    const calls = [];
+    const items = await sb.fetchTranscript('dQw4w9WgXcQ', { lang: 'de', token: 't', fetch: ytFetch(mode, [OK], calls) });
+    assert.equal(items[0].offset, 18000, mode);
+    assert.ok(calls.some((u) => u.includes('api.apify.com')), mode);
+  }
+});
+
+test('blocked with no token: original error, plus one hint', async () => {
+  for (const k of ['STONEBRIDGE_API_TOKEN', 'APIFY_TOKEN', 'APIFY_API_TOKEN']) delete process.env[k];
+  const warn = console.warn; const seen = []; console.warn = (m) => seen.push(m);
+  try {
+    await assert.rejects(sb.fetchTranscript('dQw4w9WgXcQ', { fetch: ytFetch('blocked') }), sb.YoutubeTranscriptDisabledError);
+    await assert.rejects(sb.fetchTranscript('dQw4w9WgXcQ', { fetch: ytFetch('captcha') }), sb.YoutubeTranscriptTooManyRequestError);
+  } finally { console.warn = warn; }
+  assert.equal(seen.length, 1);
+  assert.match(seen[0], /APIFY_TOKEN/);
+});
+
+test('direct: false and STONEBRIDGE_DIRECT=0 skip YouTube', async () => {
+  let calls = [];
+  await sb.fetchTranscript('dQw4w9WgXcQ', { token: 't', direct: false, fetch: ytFetch('ok', [OK], calls) });
+  assert.ok(calls.every((u) => u.includes('apify')));
+  process.env.STONEBRIDGE_DIRECT = '0';
+  try {
+    calls = [];
+    await sb.fetchTranscript('dQw4w9WgXcQ', { token: 't', fetch: ytFetch('ok', [OK], calls) });
+    assert.ok(calls.every((u) => u.includes('apify')));
+  } finally { delete process.env.STONEBRIDGE_DIRECT; }
+});
+
+test('parseCaptionXml handles the classic format in ms', () => {
+  assert.deepEqual(sb.parseCaptionXml(CLASSIC, 'en'), [{ text: "Hello 'world'", duration: 2250, offset: 1500, lang: 'en' }]);
 });
 
 test('missing token', async () => {
@@ -78,7 +166,7 @@ test('http errors', async () => {
 test('CommonJS build exports the same API', async () => {
   assert.equal(typeof cjs.getTranscript, 'function');
   assert.equal(typeof cjs.YoutubeTranscript.fetchTranscript, 'function');
-  const items = await cjs.fetchTranscript('dQw4w9WgXcQ', { token: 't', fetch: fakeFetch([OK]) });
+  const items = await cjs.fetchTranscript('dQw4w9WgXcQ', { token: 't', direct: false, fetch: fakeFetch([OK]) });
   assert.equal(items.length, 2);
   assert.equal(cjs.default.VERSION, sb.VERSION);
 });

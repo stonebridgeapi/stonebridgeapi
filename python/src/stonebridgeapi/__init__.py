@@ -24,10 +24,13 @@ Needs an Apify API token in the APIFY_TOKEN environment variable.
 """
 from __future__ import annotations
 
+import os
+import warnings
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Union
 
-from ._client import Client
+from ._client import Client, resolve_token
+from ._video_id import extract_video_id
 from ._errors import (
     AuthenticationError,
     CouldNotRetrieveTranscript,
@@ -40,7 +43,7 @@ from ._errors import (
     YouTubeTranscriptApiException,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "get_transcript", "get_transcripts", "Transcript", "Segment", "Chapter",
@@ -258,10 +261,36 @@ class FetchedTranscript:
         )
 
 
+def _direct_enabled(direct: bool) -> bool:
+    if not direct:
+        return False
+    return os.environ.get("STONEBRIDGE_DIRECT", "").strip().lower() not in ("0", "false", "no", "off")
+
+
+_warned_no_token = False
+
+
+def _warn_no_token() -> None:
+    global _warned_no_token
+    if not _warned_no_token:
+        _warned_no_token = True
+        warnings.warn(
+            "YouTube refused this request, which is normal on cloud servers. Set APIFY_TOKEN and it will be "
+            "fetched through Stonebridge instead (Apify's free plan covers about 2,500 transcripts a month): "
+            "https://console.apify.com/settings/integrations",
+            RuntimeWarning, stacklevel=3,
+        )
+
+
 class YouTubeTranscriptApi:
-    """Same interface as youtube-transcript-api's YouTubeTranscriptApi, but the request to YouTube
-    runs on Stonebridge's infrastructure, so it works from cloud servers where YouTube blocks you
-    with RequestBlocked / IpBlocked.
+    """Same interface as youtube-transcript-api's YouTubeTranscriptApi, and it works from cloud servers
+    where YouTube blocks you with RequestBlocked / IpBlocked.
+
+    It asks YouTube directly first (through youtube-transcript-api, with your proxy_config/http_client
+    if you pass them), which is free. Only when YouTube refuses the request does it fetch the transcript
+    through Stonebridge on your Apify token. A missing language or a bad video ID never goes to
+    Stonebridge. Pass direct=False (or set STONEBRIDGE_DIRECT=0) to skip the direct attempt on servers
+    you know are blocked.
 
         ytt_api = YouTubeTranscriptApi()               # reads APIFY_TOKEN
         fetched = ytt_api.fetch("dQw4w9WgXcQ", languages=["de", "en"])
@@ -269,31 +298,100 @@ class YouTubeTranscriptApi:
             print(snippet.start, snippet.text)
     """
 
-    def __init__(self, token: Optional[str] = None, proxy_config: Any = None, http_client: Any = None):
-        # proxy_config / http_client are accepted so existing code runs unchanged; no proxy is needed.
+    def __init__(self, token: Optional[str] = None, proxy_config: Any = None, http_client: Any = None,
+                 direct: bool = True):
         self._client = Client(token=token)
+        self._direct = _direct_enabled(direct)
+        self._proxy_config = proxy_config
+        self._http_client = http_client
+        self._upstream: Any = None
+
+    def _has_token(self) -> bool:
+        try:
+            resolve_token(getattr(self._client, "_token", None))
+            return True
+        except AuthenticationError:
+            return False
+
+    def _try_direct(self, video_id: str, langs: List[str], preserve_formatting: bool):
+        """Returns (FetchedTranscript or None, upstream error or None). Raises NoTranscriptFound,
+        which a hosted fetch can't fix."""
+        try:
+            from youtube_transcript_api import YouTubeTranscriptApi as _Upstream
+        except ImportError:  # installed with --no-deps
+            return None, None
+        try:
+            if self._upstream is None:
+                self._upstream = _Upstream(proxy_config=self._proxy_config, http_client=self._http_client)
+            f = self._upstream.fetch(video_id, languages=langs, preserve_formatting=preserve_formatting)
+        except Exception as e:  # noqa: BLE001 - anything else means YouTube refused or failed
+            if type(e).__name__ == "NoTranscriptFound":
+                raise NoTranscriptFound(video_id, langs) from e
+            return None, e
+        return FetchedTranscript(
+            snippets=[FetchedTranscriptSnippet(s.text, s.start, s.duration) for s in f.snippets],
+            video_id=f.video_id, language=f.language, language_code=f.language_code,
+            is_generated=f.is_generated,
+        ), None
 
     def fetch(self, video_id: str, languages: Sequence[str] = ("en",),
               preserve_formatting: bool = False) -> FetchedTranscript:
         langs = [languages] if isinstance(languages, str) else list(languages)
+        vid = extract_video_id(video_id)
+        if vid is None:
+            raise InvalidVideoId(video_id)
+        if self._direct:
+            got, err = self._try_direct(vid, langs, preserve_formatting)
+            if got is not None and len(got):
+                return got
+            if not self._has_token():
+                if err is not None:
+                    _warn_no_token()
+                    raise err
+                if got is not None:
+                    return got
         t = get_transcripts([video_id], langs, fallback_to_default=False, client=self._client)[0]
         _raise_for(t, langs)
         return FetchedTranscript.from_transcript(t)
 
     def fetch_many(self, video_ids: Iterable[str], languages: Sequence[str] = ("en",)
-                   ) -> Dict[str, Union[FetchedTranscript, CouldNotRetrieveTranscript]]:
-        """Extra: fetch many videos in one request. Maps each input to a FetchedTranscript or the
-        exception that fetch() would have raised for it."""
+                   ) -> Dict[str, Union[FetchedTranscript, Exception]]:
+        """Extra: fetch many videos. Each is tried on YouTube first; the ones YouTube refuses go to
+        Stonebridge in one request. Maps each input to a FetchedTranscript or the exception that
+        fetch() would have raised for it."""
         langs = [languages] if isinstance(languages, str) else list(languages)
         video_ids = list(video_ids)
-        out: Dict[str, Union[FetchedTranscript, CouldNotRetrieveTranscript]] = {}
-        for v, t in zip(video_ids, get_transcripts(video_ids, langs, fallback_to_default=False, client=self._client)):
-            try:
-                _raise_for(t, langs)
-                out[v] = FetchedTranscript.from_transcript(t)
-            except CouldNotRetrieveTranscript as e:
-                out[v] = e
-        return out
+        out: Dict[str, Union[FetchedTranscript, Exception]] = {}
+        pending: List[str] = []
+        has_token = self._has_token()
+        for v in dict.fromkeys(video_ids):
+            vid = extract_video_id(v)
+            if vid is None:
+                out[v] = InvalidVideoId(v)
+                continue
+            if self._direct:
+                try:
+                    got, err = self._try_direct(vid, langs, False)
+                except CouldNotRetrieveTranscript as e:
+                    out[v] = e
+                    continue
+                if got is not None and len(got):
+                    out[v] = got
+                    continue
+                if not has_token and (err is not None or got is not None):
+                    if err is not None:
+                        _warn_no_token()
+                    out[v] = err if err is not None else got  # type: ignore[assignment]
+                    continue
+            pending.append(v)
+        if pending:
+            for v, t in zip(pending, get_transcripts(pending, langs, fallback_to_default=False, client=self._client)):
+                try:
+                    _raise_for(t, langs)
+                    out[v] = FetchedTranscript.from_transcript(t)
+                except CouldNotRetrieveTranscript as e:
+                    out[v] = e
+        return {v: out[v] for v in video_ids}
 
     def list(self, video_id: str):
         raise NotImplementedError(

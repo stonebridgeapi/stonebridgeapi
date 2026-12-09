@@ -58,7 +58,13 @@ export declare class TranscriptError extends StonebridgeError {
 }
 
 // ---- youtube-transcript (npm) compatible API ----
-export interface TranscriptConfig { lang?: string; fetch?: typeof globalThis.fetch; token?: string; }
+export interface TranscriptConfig {
+  lang?: string;
+  fetch?: typeof globalThis.fetch;
+  token?: string;
+  /** Ask YouTube directly first (free). Default true. false skips straight to Stonebridge; so does STONEBRIDGE_DIRECT=0. */
+  direct?: boolean;
+}
 /** offset and duration are in milliseconds, like youtube-transcript. */
 export interface TranscriptResponse { text: string; duration: number; offset: number; lang?: string; }
 export declare class YoutubeTranscript {
@@ -70,6 +76,9 @@ export declare class YoutubeTranscriptDisabledError extends YoutubeTranscriptErr
 export declare class YoutubeTranscriptNotAvailableError extends YoutubeTranscriptError {}
 export declare class YoutubeTranscriptNotAvailableLanguageError extends YoutubeTranscriptError {}
 export declare class YoutubeTranscriptVideoUnavailableError extends YoutubeTranscriptError {}
+export declare class YoutubeTranscriptTooManyRequestError extends YoutubeTranscriptError {}
+/** Parses YouTube caption XML (srv3 or classic) into items with offset and duration in ms. */
+export declare function parseCaptionXml(xml: string, lang?: string): TranscriptResponse[];
 
 // ---- more YouTube data ----
 export declare const ACTORS: {
@@ -176,7 +185,7 @@ export declare function getVideoDetails(videos: string | string[], options?: Vid
 export declare function getChannelTranscripts(channels: string | string[], options?: ChannelTranscriptOptions): Promise<TranscriptResult[]>;
 
 declare const _default: {
-  getTranscript: typeof getTranscript; getTranscripts: typeof getTranscripts; fetchTranscript: typeof fetchTranscript;
+  getTranscript: typeof getTranscript; getTranscripts: typeof getTranscripts; fetchTranscript: typeof fetchTranscript; parseCaptionXml: typeof parseCaptionXml;
   YoutubeTranscript: typeof YoutubeTranscript; extractVideoId: typeof extractVideoId; runActor: typeof runActor; VERSION: string;
   searchVideos: typeof searchVideos; getComments: typeof getComments; getVideoDetails: typeof getVideoDetails;
   getChannelTranscripts: typeof getChannelTranscripts; callActor: typeof callActor; ACTORS: typeof ACTORS;

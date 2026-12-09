@@ -56,6 +56,8 @@ for snippet in fetched:
     print(snippet.start, snippet.duration, snippet.text)
 ```
 
+The drop-in asks YouTube directly first, which costs nothing, and only uses Stonebridge when YouTube refuses the request. So the same code runs free on your laptop and keeps working once you deploy.
+
 Or the simple API:
 
 ```python
@@ -79,7 +81,7 @@ const t = await getTranscript('https://youtu.be/dQw4w9WgXcQ', { language: ['de',
 console.log(t.title, t.language, t.text);
 ```
 
-Drop-in for the `youtube-transcript` package: `import { YoutubeTranscript } from 'stonebridgeapi'`. Works on Vercel, Netlify, Lambda, Cloud Run, Bun and Deno. More: [js/README.md](js/README.md)
+Drop-in for the `youtube-transcript` package: `import { YoutubeTranscript } from 'stonebridgeapi'`. Like the Python one, it asks YouTube first for free and only uses Stonebridge when YouTube refuses. Works on Vercel, Netlify, Lambda, Cloud Run, Bun and Deno. More: [js/README.md](js/README.md)
 
 ## More YouTube data
 

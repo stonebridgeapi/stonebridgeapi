@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "stonebridgeapi"
-version = "0.2.0"
+version = "0.3.0"
 description = "YouTube transcripts, search, comments and video details that work from AWS, GCP, Vercel, Render, Railway and Fly.io. Drop-in for youtube-transcript-api when it fails with RequestBlocked or IpBlocked."
 readme = "README.md"
 license = "MIT"
@@ -26,7 +26,7 @@ classifiers = [
   "Topic :: Text Processing :: Linguistic",
   "Typing :: Typed",
 ]
-dependencies = []
+dependencies = ["youtube-transcript-api>=1.0,<2"]
 
 [project.urls]
 Homepage = "https://stonebridgeapi.com"

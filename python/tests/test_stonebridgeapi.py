@@ -80,7 +80,7 @@ def test_get_transcript_raises():
 
 
 def test_compat_fetch(monkeypatch):
-    api = sb.YouTubeTranscriptApi(token="t")
+    api = sb.YouTubeTranscriptApi(token="t", direct=False)
     fake = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
     api._client = fake
     fetched = api.fetch("dQw4w9WgXcQ", languages=["de", "en"])
@@ -92,7 +92,7 @@ def test_compat_fetch(monkeypatch):
 
 
 def test_compat_fetch_many():
-    api = sb.YouTubeTranscriptApi(token="t")
+    api = sb.YouTubeTranscriptApi(token="t", direct=False)
     api._client = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ"), NO_LANG])
     out = api.fetch_many(["dQw4w9WgXcQ", "kCc8FmEb1nY"], languages=["de"])
     assert isinstance(out["dQw4w9WgXcQ"], sb.FetchedTranscript)
@@ -176,3 +176,131 @@ def test_failed_run_raises_and_empty_input_makes_no_call():
         sb.comments(["x"], client=RunClient([], final="FAILED"))
     c = RunClient([])
     assert sb.search([], client=c) == [] and c.calls == []
+
+
+# ---- YouTube first, Stonebridge only when YouTube refuses -------------------
+
+import youtube_transcript_api as yta  # noqa: E402
+from youtube_transcript_api import _errors as yerr  # noqa: E402
+
+
+class FakeUpstream:
+    """Stands in for youtube-transcript-api. mode: ok | blocked | nolang | empty"""
+    mode = "ok"
+    calls = []
+
+    def __init__(self, proxy_config=None, http_client=None):
+        self.proxy_config = proxy_config
+
+    def fetch(self, video_id, languages=("en",), preserve_formatting=False):
+        FakeUpstream.calls.append((video_id, list(languages), self.proxy_config))
+        if self.mode == "blocked":
+            raise yerr.RequestBlocked(video_id)
+        if self.mode == "nolang":
+            raise yerr.NoTranscriptFound(video_id, list(languages), None)
+        snippets = [] if self.mode == "empty" else [yta.FetchedTranscriptSnippet("Never gonna", 18.64, 3.24)]
+        return yta.FetchedTranscript(snippets=snippets, video_id=video_id, language="English",
+                                     language_code="en", is_generated=False)
+
+
+@pytest.fixture
+def upstream(monkeypatch):
+    FakeUpstream.mode = "ok"
+    FakeUpstream.calls = []
+    monkeypatch.setattr(yta, "YouTubeTranscriptApi", FakeUpstream)
+    monkeypatch.delenv("STONEBRIDGE_DIRECT", raising=False)
+    return FakeUpstream
+
+
+def _no_env_token(monkeypatch):
+    for k in ("STONEBRIDGE_API_TOKEN", "APIFY_TOKEN", "APIFY_API_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+
+
+def test_direct_success_is_free(upstream, monkeypatch):
+    _no_env_token(monkeypatch)
+    api = sb.YouTubeTranscriptApi(proxy_config="my-proxy")  # no token needed when YouTube answers
+    fake = FakeClient([])
+    api._client = fake
+    f = api.fetch("https://youtu.be/dQw4w9WgXcQ")
+    assert isinstance(f, sb.FetchedTranscript) and f[0].text == "Never gonna" and f[0].start == 18.64
+    assert f.language_code == "en" and f.video_id == "dQw4w9WgXcQ"
+    assert upstream.calls == [("dQw4w9WgXcQ", ["en"], "my-proxy")]  # your proxy_config is still used
+    assert fake.calls == []
+
+
+def test_blocked_falls_back_to_stonebridge(upstream):
+    upstream.mode = "blocked"
+    api = sb.YouTubeTranscriptApi(token="t")
+    fake = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
+    api._client = fake
+    f = api.fetch("dQw4w9WgXcQ", languages=["de", "en"])
+    assert f.language_code == "de-DE" and len(fake.calls) == 1
+
+
+def test_empty_direct_result_falls_back(upstream):
+    upstream.mode = "empty"
+    api = sb.YouTubeTranscriptApi(token="t")
+    api._client = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
+    assert len(api.fetch("dQw4w9WgXcQ", languages=["de"])) == 2
+
+
+def test_missing_language_never_goes_to_stonebridge(upstream):
+    upstream.mode = "nolang"
+    api = sb.YouTubeTranscriptApi(token="t")
+    fake = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
+    api._client = fake
+    with pytest.raises(sb.NoTranscriptFound):
+        api.fetch("dQw4w9WgXcQ", languages=["fr"])
+    assert fake.calls == []
+
+
+def test_bad_id_makes_no_request(upstream):
+    api = sb.YouTubeTranscriptApi(token="t")
+    fake = FakeClient([])
+    api._client = fake
+    with pytest.raises(sb.InvalidVideoId):
+        api.fetch("https://example.com/x")
+    assert upstream.calls == [] and fake.calls == []
+
+
+def test_blocked_without_token_raises_original_error_and_hints(upstream, monkeypatch):
+    _no_env_token(monkeypatch)
+    upstream.mode = "blocked"
+    monkeypatch.setattr(sb, "_warned_no_token", False)
+    api = sb.YouTubeTranscriptApi()
+    with pytest.warns(RuntimeWarning, match="APIFY_TOKEN"):
+        with pytest.raises(yerr.RequestBlocked):
+            api.fetch("dQw4w9WgXcQ")
+
+
+def test_direct_off(upstream, monkeypatch):
+    for api in (sb.YouTubeTranscriptApi(token="t", direct=False), None):
+        if api is None:
+            monkeypatch.setenv("STONEBRIDGE_DIRECT", "0")
+            api = sb.YouTubeTranscriptApi(token="t")
+        api._client = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
+        api.fetch("dQw4w9WgXcQ", languages=["de"])
+    assert upstream.calls == []
+
+
+def test_fetch_many_sends_only_refused_videos_to_stonebridge(upstream, monkeypatch):
+    calls = {"n": 0}
+
+    class Mixed(FakeUpstream):
+        def fetch(self, video_id, languages=("en",), preserve_formatting=False):
+            calls["n"] += 1
+            if video_id == "dQw4w9WgXcQ":
+                raise yerr.IpBlocked(video_id)
+            return super().fetch(video_id, languages, preserve_formatting)
+
+    monkeypatch.setattr(yta, "YouTubeTranscriptApi", Mixed)
+    api = sb.YouTubeTranscriptApi(token="t")
+    fake = FakeClient([dict(OK_DE, input="dQw4w9WgXcQ")])
+    api._client = fake
+    out = api.fetch_many(["jNQXAC9IVRw", "dQw4w9WgXcQ", "bad link"], languages=["de"])
+    assert list(out) == ["jNQXAC9IVRw", "dQw4w9WgXcQ", "bad link"]
+    assert out["jNQXAC9IVRw"][0].text == "Never gonna"
+    assert out["dQw4w9WgXcQ"].language_code == "de-DE"
+    assert isinstance(out["bad link"], sb.InvalidVideoId)
+    assert [c[1]["videos"] for c in fake.calls] == [["dQw4w9WgXcQ"]]

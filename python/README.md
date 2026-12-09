@@ -24,6 +24,8 @@ Already using `youtube-transcript-api`? Change one line:
 
 `fetch()`, `FetchedTranscript`, `FetchedTranscriptSnippet`, `to_raw_data()`, `NoTranscriptFound`, `TranscriptsDisabled` and `CouldNotRetrieveTranscript` all work the same, so your existing code and `except` blocks keep working.
 
+It asks YouTube directly first, through `youtube-transcript-api` itself and with your `proxy_config` if you pass one, which costs nothing. So it keeps working on your laptop with no token. When YouTube refuses the request (`RequestBlocked`, `IpBlocked`, a captcha, an empty result), it fetches the transcript through Stonebridge on your `APIFY_TOKEN` instead. A missing language or a bad video ID never goes to Stonebridge. On servers you know are blocked, pass `direct=False` or set `STONEBRIDGE_DIRECT=0` to skip the first try. `fetch_many()` sends only the videos YouTube refused to Stonebridge, in one request.
+
 ## The errors this fixes
 
 If you call YouTube from a cloud server you have probably seen one of these:
@@ -154,13 +156,13 @@ stonebridgeapi dQw4w9WgXcQ kJQP7kiw5Fk --format json
 
 You pay per transcript returned, through your Apify account: **$2 per 1,000 transcripts**. Videos without captions, private videos and bad links are free.
 
-**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+**Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month. Transcripts the drop-in gets straight from YouTube cost nothing at all.
 
 Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos.
 
 ## FAQ
 
-**Does it work on Vercel / AWS Lambda / Cloud Run?** Yes. Your server only talks to `api.apify.com` over HTTPS; YouTube never sees your IP.
+**Does it work on Vercel / AWS Lambda / Cloud Run?** Yes. When YouTube refuses your server's IP, the drop-in fetches through `api.apify.com` instead. `get_transcript()` and the other simple functions always go through Stonebridge, so YouTube never sees your IP.
 
 **Do I need residential proxies?** No.
 
@@ -168,9 +170,9 @@ Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 pe
 
 **What about `list()` and `translate()` from youtube-transcript-api?** Not supported. Pass your preferred languages to `fetch()` instead.
 
-**Dependencies?** None. Standard library only, Python 3.9+.
+**Dependencies?** One: `youtube-transcript-api`, for the drop-in's free first try. Python 3.9+.
 
-**JavaScript / TypeScript?** Use the same API from Node, Next.js or Vercel: https://apify.com/stonebridgeapi/youtube-transcript-api
+**JavaScript / TypeScript?** `npm install stonebridgeapi`: a drop-in for the `youtube-transcript` package that works on Vercel, Lambda and edge runtimes. https://www.npmjs.com/package/stonebridgeapi
 
 ## Links
 
