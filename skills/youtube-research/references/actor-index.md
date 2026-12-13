@@ -1,6 +1,6 @@
 # Actor index, apify-youtube-research
 
-Routing table for the five Actors this skill uses. All five are built and published by the skill author, Stonebridge API, and are paid per event. Prices are Store list prices at the time of writing; confirm with `apify actors info "<actor-id>" --json --user-agent stonebridgeapi-skills/youtube-research 2>/dev/null` (look at `pricingInfos`).
+Routing table for the six Actors this skill uses. All six are built and published by the skill author, Stonebridge API, and are paid per event. Prices are Store list prices at the time of writing; confirm with `apify actors info "<actor-id>" --json --user-agent stonebridgeapi-skills/youtube-research 2>/dev/null` (look at `pricingInfos`).
 
 | Platform | User intent | Actor ID | Tier | Notes |
 |----------|-------------|----------|------|-------|
@@ -9,6 +9,7 @@ Routing table for the five Actors this skill uses. All five are built and publis
 | YouTube | Videos for a search phrase, with optional transcript per result | `stonebridgeapi/youtube-search-scraper` | community | Pay per event. `search-result` $0.0015 per row; `transcript` $0.002 per row with `transcriptStatus: "ok"` when `includeTranscripts` is on. `maxResultsPerQuery` default 50, max 2,000. |
 | YouTube | Comments and replies on videos | `stonebridgeapi/youtube-comments-scraper` | community | Pay per event. `comment` $0.001 per comment or reply. `maxComments` per video, default 100, max 100,000, replies included. Video links only. |
 | YouTube | Views, likes, publish date, length, description, hashtags, comment count, subscribers; for videos or a whole channel or playlist | `stonebridgeapi/youtube-video-details-scraper` | community | Pay per event. `video` $0.0015 per `status: "ok"` row; `transcript` $0.002 when `includeTranscripts` is on and one comes back. `maxVideosPerSource` default 100, max 20,000. No tags, no category, no upload time. |
+| YouTube | Subscribers, exact total views and video count, join date, country, About links, verified badge, business email yes/no for channels; or channels found by keyword | `stonebridgeapi/youtube-channel-scraper` | community | Pay per event. `channel` $0.001 per `status: "ok"` row; not-found and terminated channels are free; `latestVideos` is free. Takes `channels` and `searchQueries`, not `videos`. `maxChannelsPerQuery` default 20, max 500. Subscribers rounded as YouTube shows them; the business email itself is never returned. |
 
 ## Tier prices
 
@@ -20,6 +21,7 @@ The list price above is the Free plan price. Higher Apify plans pay less per eve
 | `search-result` | $0.0015 | $0.001425 | $0.00135 | $0.0012 |
 | `video` | $0.0015 | $0.001425 | $0.00135 | $0.0012 |
 | `comment` | $0.001 | $0.00095 | $0.0009 | $0.0008 |
+| `channel` | $0.001 | $0.0009 | $0.0008 | $0.0007 |
 
 Platform compute is not billed separately on these pay-per-event Actors.
 
@@ -34,11 +36,15 @@ Platform compute is not billed separately on these pay-per-event Actors.
 
 Search takes `queries` (plain search phrases), not links.
 
+The Channel Scraper takes `channels`: channel links in any form (`@handle`, `https://www.youtube.com/@handle`, `/channel/UC...`, `/c/...`, `/user/...`), a bare `UC...` ID or handle, or a video link (you get that video's channel). Playlist links come back as free `invalid_input` rows. Keywords go in `searchQueries`. A channel found by more than one input comes back once and is charged once.
+
 ## Choosing between overlapping Actors
 
 - Transcripts for a channel: Channel Transcripts, or Video Details with `includeTranscripts: true` when the stats are wanted too. The second costs $0.0015 more per video but saves a run.
 - Transcripts for search results: Search with `includeTranscripts: true` in one run, rather than Search then the Transcript API.
 - Listing a channel's videos with numbers: Video Details. Listing is free; each video row is charged.
+- Subscribers and size of a channel: Channel Scraper, one row per channel at $0.001, with exact total views and video count. Video Details also has `channelSubscriberCount`, but on every video row.
+- A channel's newest videos: Channel Scraper with `includeLatestVideos` (free, views rounded, upload time relative), or Video Details on `<channel>/videos` for exact views, likes and dates ($0.0015 per video).
 
 ## How to extend
 

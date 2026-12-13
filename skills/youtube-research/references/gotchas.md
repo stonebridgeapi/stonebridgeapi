@@ -4,7 +4,7 @@ Cost guardrails, error recovery and the limits of each Actor. Read on demand whe
 
 ## Cost guardrails
 
-All five Actors are `PAY_PER_EVENT`, with no start fee. Every charge is per row returned, and failed rows are free.
+All six Actors are `PAY_PER_EVENT`, with no start fee. Every charge is per row returned, and failed rows are free.
 
 | Actor | Upper-bound estimate |
 |---|---|
@@ -13,6 +13,7 @@ All five Actors are `PAY_PER_EVENT`, with no start fee. Every charge is per row 
 | `stonebridgeapi/youtube-search-scraper` | queries × `maxResultsPerQuery` × $0.0015, plus × $0.002 more when `includeTranscripts` |
 | `stonebridgeapi/youtube-comments-scraper` | videos × `maxComments` × $0.001 (replies count toward `maxComments`) |
 | `stonebridgeapi/youtube-video-details-scraper` | (single videos + channel/playlist links × `maxVideosPerSource`) × $0.0015, plus × $0.002 more when `includeTranscripts` |
+| `stonebridgeapi/youtube-channel-scraper` | (`channels` + `searchQueries` × `maxChannelsPerQuery`) × $0.001; `latestVideos` free |
 
 Worked numbers at list price:
 
@@ -28,7 +29,9 @@ Worked numbers at list price:
 | 10 videos × 500 comments | $5.00 |
 | Channel, 500 videos, details | $0.75 |
 | Channel, 500 videos, details + transcripts | $1.75 |
-| What $5 (the free plan's monthly credit) buys | 2,500 transcripts, or 3,333 search or detail rows, or 5,000 comments |
+| 100 channels, details | $0.10 |
+| 3 keywords × 50 channels, with newest videos | $0.15 |
+| What $5 (the free plan's monthly credit) buys | 2,500 transcripts, or 3,333 search or detail rows, or 5,000 comments or channels |
 
 ### Confirmation thresholds
 
@@ -36,7 +39,7 @@ Worked numbers at list price:
 - Estimated cost over about $5: show the estimate and the input, and wait for an explicit yes. Offer a smaller first pass.
 - Present cost as an upper bound ("up to about $X"). Videos without captions, short channels and videos with few comments come in under it.
 
-The cap fields are where large bills come from: `maxVideosPerSource` up to 20,000, `maxResultsPerQuery` up to 2,000, `maxComments` up to 100,000 per video (that is $100 per video). Never raise one to its maximum without an estimate.
+The cap fields are where large bills come from: `maxVideosPerSource` up to 20,000, `maxResultsPerQuery` up to 2,000, `maxComments` up to 100,000 per video (that is $100 per video), `maxChannelsPerQuery` up to 500. Never raise one to its maximum without an estimate.
 
 When the run is started through the Apify API or Console, a maximum charge per run (`maxTotalChargeUsd` on the API) can be set to the estimate. The Actors check it on every charge and stop cleanly when it is reached, keeping the rows already returned.
 
@@ -78,6 +81,15 @@ Every result row is charged as a `search-result`. With `includeTranscripts`, `tr
 | `invalid_input` | Bad link, or a channel or playlist that could not be listed | no |
 | `error` | Lookup failed | no |
 
+### Channel Scraper
+
+| `status` | Meaning | Charged |
+|---|---|---|
+| `ok` | Channel details returned | yes, $0.001 |
+| `not_found` | Terminated or never existed; `error` has YouTube's reason when it gives one | no |
+| `invalid_input` | Not a channel link, handle, channel ID or video link (a playlist link, for example) | no |
+| `error` | Lookup failed; a keyword search that fails outright is one free row with `foundBy` and `error` | no |
+
 ### Comments
 
 Comment rows have no status field. Failures are separate free rows with `error`: comments turned off, video private or removed ("No comments: they are turned off, or the video is private or removed."), a link that is not a video ("Not a YouTube video link or 11-character video ID."), or a run that stopped early ("Stopped after N comments: …").
@@ -99,17 +111,21 @@ Comment rows have no status field. Failures are separate free rows with `error`:
 13. **Search dates are relative.** `publishedTimeText` is "3 days ago". For a calendar date, run Video Details on the result URLs.
 14. **Comments need video links.** Channel and playlist links are rejected row by row (free). List the channel's videos with Video Details first.
 15. **`hashtags` are only the ones shown above the title**, not every `#tag` in the description. Search `description` for the rest.
+16. **Channel subscribers are rounded; views and video count are exact.** `subscriberCount` is what YouTube shows everyone (exact below 1,000, then three significant digits: `1.16K`, `4.35M`) and null when the channel hides it. `viewCount` and `videoCount` on Channel Scraper rows are exact.
+17. **No business email address.** `hasBusinessEmail` is a yes/no flag. YouTube shows the address only to signed-in users after a captcha. An email the channel typed into its description is in `description`.
+18. **`latestVideos` is thin.** Views are rounded and `publishedTimeText` is relative ("3 days ago"). For exact numbers and dates, pass the video URLs or `<channel>/videos` to Video Details.
+19. **Keyword results follow YouTube's order** and can differ a little between runs, like YouTube search itself.
 
 ## What these Actors cannot do
 
 - Download video or audio files (MP4, MP3, thumbnails beyond the `thumbnailUrl` link). Out of scope for this skill.
 - Read private or members-only videos, or anything else behind a login.
 - Return video tags (keywords), category, exact upload time, dislike counts, or analytics only the channel owner sees (watch time, retention, impressions, revenue).
-- Return channel-level totals (total views, join date, video count). Video Details gives `channelSubscriberCount` per video row only.
+- Return exact subscriber counts (YouTube shows them rounded), hidden subscriber counts, or business email addresses (the Channel Scraper only says whether one exists).
 - Live chat or live chat replay.
 - Search comments across YouTube. Comments are fetched per video.
 - Sort search by upload date. YouTube removed that option; use `uploadDate` as a filter instead.
-- Post, reply, like or subscribe. All five are read-only.
+- Post, reply, like or subscribe. All six are read-only.
 
 ## Common errors
 
@@ -117,6 +133,7 @@ Comment rows have no status field. Failures are separate free rows with `error`:
 |---|---|---|
 | 0 rows; status message "No videos to fetch: add YouTube video, channel or playlist links." | Wrong field name or empty `videos` | Use `videos` |
 | 0 rows; "Add at least one search query." | Wrong field name on Search | Use `queries` |
+| 0 rows; "Add at least one channel or search query." | Wrong field name on the Channel Scraper | Use `channels` or `searchQueries` |
 | Many `no_transcript` rows | Videos without captions | Not charged. For search, add `onlyWithCaptions: true` |
 | `invalid_input` "Could not list this channel" | Typo in the handle, or a deleted or terminated channel | Check the link in a browser |
 | Fewer channel videos than asked | Channel has fewer videos in that tab, or the cap default applied | Remove the tab suffix or raise `maxVideosPerSource` |

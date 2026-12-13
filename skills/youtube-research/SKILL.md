@@ -1,27 +1,28 @@
 ---
 name: youtube-research
 description: >
-  Route YouTube data requests to five pay-per-event Apify Actors by Stonebridge API: transcripts
-  for videos, whole channels and playlists (plain text, timestamped segments, SRT, VTT,
-  chapters), YouTube search with an optional transcript per result, comments with replies, and
-  video details (exact views and likes, publish date, length, description, hashtags, comment
-  count, subscribers). No YouTube API key, login or cookies. Use when the user says "get the
-  transcript of this YouTube video", "summarize this channel's last 20 videos", "transcribe this
-  playlist", "YouTube subtitles as SRT", "scrape YouTube comments", "search YouTube for X and get
-  transcripts", "views/likes of these videos", "audit this YouTube channel", "feed a YouTube
-  channel into my RAG index", or "YouTube transcript blocked on my server" (youtube-transcript-api
-  RequestBlocked or IpBlocked, yt-dlp HTTP 429 or "Sign in to confirm you're not a bot"). Out of
-  scope: downloading video or audio files, private or members-only videos, tags and category.
+  Route YouTube data requests to six pay-per-event Apify Actors by Stonebridge API: transcripts
+  for videos, channels and playlists (text, SRT, VTT, chapters), search with an optional
+  transcript per result, comments with replies, video details (exact views and likes, publish
+  date, length, description, hashtags), and channel details (subscribers, total views, video
+  count, join date, About links, business email yes/no). No API key, login or cookies.
+  Use when the user says "get the transcript of this YouTube video", "summarize this channel's
+  last 20 videos", "transcribe this playlist", "YouTube subtitles as SRT", "scrape YouTube
+  comments", "search YouTube for X and get transcripts", "views/likes of these videos",
+  "subscribers of these channels", "find YouTube channels about X", or "YouTube transcript
+  blocked on my server" (youtube-transcript-api RequestBlocked or IpBlocked, yt-dlp HTTP 429).
+  Out of scope: video or audio downloads, private or members-only videos, tags and category,
+  business email addresses.
 author: Stonebridge API
 author_url: https://stonebridgeapi.com
 metadata:
   category: data-extraction
-  keywords: "youtube, youtube-transcript, youtube-captions, youtube-subtitles, srt, vtt, youtube-search, youtube-comments, youtube-video-details, youtube-channel, youtube-playlist, video-summary, rag, content-research, channel-audit, youtube-transcript-api, yt-dlp, request-blocked"
+  keywords: "youtube, youtube-transcript, youtube-captions, youtube-subtitles, srt, vtt, youtube-search, youtube-comments, youtube-video-details, youtube-channel, youtube-channel-scraper, youtube-subscribers, youtube-playlist, video-summary, rag, content-research, channel-audit, youtube-transcript-api, yt-dlp, request-blocked"
 ---
 
-# YouTube Research: transcripts, search, comments and video details
+# YouTube Research: transcripts, search, comments, video and channel details
 
-Turn a plain-language YouTube request into runs of five Apify Actors and hand back transcripts, search results, comments or video statistics as structured rows. The Actors share one input style (`videos` accepts video links, channel links and playlist links mixed), so routing is mostly about what the user wants back: text, a ranked list, comments or numbers.
+Turn a plain-language YouTube request into runs of six Apify Actors and hand back transcripts, search results, comments, video statistics or channel details as structured rows. Five of the Actors share one input style (`videos` accepts video links, channel links and playlist links mixed); the Channel Scraper takes `channels` and `searchQueries`. So routing is mostly about what the user wants back: text, a ranked list, comments, video numbers or channel numbers.
 
 The Actors this skill routes to are paid (pay per event) and built by the skill author, Stonebridge API. Links carry no affiliate parameters.
 
@@ -33,18 +34,21 @@ Prompts this skill handles:
 - "Summarize the last 20 videos on @veritasium."
 - "Search YouTube for 'n8n tutorial' uploaded this month and give me what the top 10 videos say."
 - "Pull views, likes and publish dates for every video on this channel, then the top comments on the 5 most viewed."
+- "Find 30 YouTube channels about home espresso with their subscribers, total views and whether they have a business email."
 - "My youtube-transcript-api code works on my laptop but throws RequestBlocked on AWS Lambda."
 
 Out of scope (the boundary):
 
-- "Download this video as MP4" or "extract the audio as MP3". None of the five Actors download media files. This skill is the wrong tool; say so rather than routing the request here.
+- "Download this video as MP4" or "extract the audio as MP3". None of the six Actors download media files. This skill is the wrong tool; say so rather than routing the request here.
 - "Get the tags and category of these videos" or "the exact upload time". No routed Actor returns tags or category; `publishDate` is a date without a time.
 - "Transcribe this private / members-only video". Nothing logs in, so those videos are unreachable.
+- "Get the business email of these channels". YouTube shows the address only to signed-in users after a captcha, and nothing here signs in. The Channel Scraper says whether a channel has one (`hasBusinessEmail`); an email the channel wrote in its own description is in `description`.
+- "Exact subscriber count". YouTube shows subscribers rounded (`21.5M`) to everyone, so that is what comes back.
 - "Reply to this comment" or "post to my channel". The Actors only read.
 
 ## Prerequisites
 
-- Apify account ([sign up](https://apify.com)). The free plan includes $5 of usage a month, which is about 2,500 transcripts, 3,300 search results or video detail rows, or 5,000 comments.
+- Apify account ([sign up](https://apify.com)). The free plan includes $5 of usage a month, which is about 2,500 transcripts, 3,300 search results or video detail rows, or 5,000 comments or channels.
 - Authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
@@ -62,8 +66,9 @@ Pass the token as the `APIFY_TOKEN` environment variable or an `Authorization: B
 | Videos for a search phrase, optionally with each transcript | `stonebridgeapi/youtube-search-scraper` | community | `queries`, `maxResultsPerQuery`, `uploadDate`, `sortBy`, `includeTranscripts` | `search-result` $0.0015, plus `transcript` $0.002 when on |
 | Comments and replies on videos | `stonebridgeapi/youtube-comments-scraper` | community | `videos`, `maxComments`, `sortBy`, `includeReplies` | `comment` $0.001 |
 | Views, likes, publish date, length, description for videos or a whole channel | `stonebridgeapi/youtube-video-details-scraper` | community | `videos`, `maxVideosPerSource` (default 100), `includeTranscripts` | `video` $0.0015, plus `transcript` $0.002 when on |
+| Subscribers, total views, video count, join date, country, About links, business email yes/no for channels, or channels found by keyword | `stonebridgeapi/youtube-channel-scraper` | community | `channels`, `searchQueries`, `maxChannelsPerQuery` (default 20), `includeLatestVideos` | `channel` $0.001; newest videos free |
 
-No start fee on any of them. Rows that fail (no captions, private or deleted video, bad link, comments turned off) are returned with a status or error and are not charged. Full table with caps and tier prices: [references/actor-index.md](references/actor-index.md).
+No start fee on any of them. Rows that fail (no captions, private or deleted video, bad link, comments turned off, channel not found or terminated) are returned with a status or error and are not charged. Full table with caps and tier prices: [references/actor-index.md](references/actor-index.md).
 
 The two transcript Actors run the same code at the same price. Use `youtube-transcript-api` for lists of video links and `youtube-channel-transcripts` for channel or playlist links; either accepts both. The only difference that matters is the `maxVideosPerSource` default (100 versus 20).
 
@@ -78,6 +83,7 @@ The two transcript Actors run the same code at the same price. Use `youtube-tran
 | A topic or phrase, no links | Search; `includeTranscripts: true` if they want what the videos say |
 | "views", "likes", "when was it published", "how long", "which videos did best" | Video Details (accepts channel links, so it also lists a channel's videos with stats) |
 | "comments", "what viewers say", "questions under the video" | Comments (video links only; for a channel, get the video list from Video Details first) |
+| "subscribers", "how big is this channel", "total views", "when did it start", "their links / socials", "find channels about X" | Channel Scraper (one row per channel; `searchQueries` to find channels by keyword) |
 | Their own code is blocked on a server | See "For developers" below |
 
 "Last 20 videos" from a channel usually means long-form uploads. A plain channel link lists every upload, Shorts and live replays included; append `/videos` for long-form only, `/shorts` or `/streams` for those tabs. Say which one you used.
@@ -110,6 +116,12 @@ Views and likes for a list of videos:
 { "videos": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/kJQP7kiw5Fk"] }
 ```
 
+Channel details for two channels, plus 20 channels found by keyword:
+
+```json
+{ "channels": ["@mkbhd", "https://www.youtube.com/@veritasium"], "searchQueries": ["home espresso"], "maxChannelsPerQuery": 20 }
+```
+
 Top 200 comments with replies:
 
 ```json
@@ -137,9 +149,10 @@ transcripts      ≈ videos (or sources × maxVideosPerSource) × $0.002
 search           ≈ queries × maxResultsPerQuery × ($0.0015 + $0.002 if includeTranscripts)
 comments         ≈ videos × maxComments × $0.001          (maxComments includes replies)
 video details    ≈ videos (or sources × maxVideosPerSource) × ($0.0015 + $0.002 if includeTranscripts)
+channels         ≈ (channels + searchQueries × maxChannelsPerQuery) × $0.001   (latestVideos free)
 ```
 
-Reference points: 100 transcripts ≈ $0.20; a channel's 20 newest videos ≈ $0.04; 500 channel videos with stats ≈ $0.75, or $1.75 with transcripts; 3 queries × 50 results with transcripts ≈ $0.53; 10 videos × 500 comments ≈ $5.00. Videos without captions lower the real transcript count.
+Reference points: 100 transcripts ≈ $0.20; a channel's 20 newest videos ≈ $0.04; 500 channel videos with stats ≈ $0.75, or $1.75 with transcripts; 3 queries × 50 results with transcripts ≈ $0.53; 10 videos × 500 comments ≈ $5.00; 3 keywords × 50 channels ≈ $0.15. Videos without captions lower the real transcript count.
 
 | Estimate | Action |
 |---|---|
@@ -175,6 +188,7 @@ Check the status field before using a row:
 | Transcript API, Channel Transcripts | `status` | `ok`, `no_transcript`, `invalid_input`, `error` | `ok` only |
 | Search | `transcriptStatus` (only when `includeTranscripts`) | `ok`, `no_transcript`, `error` | every result row; transcript only on `ok` |
 | Video Details | `status` | `ok`, `not_found`, `invalid_input`, `error` | `ok` only; transcript only when `transcriptStatus` is `ok` |
+| Channel Scraper | `status` | `ok`, `not_found`, `invalid_input`, `error` | `ok` only |
 | Comments | none on comment rows; failures are rows with an `error` field | | comment rows only |
 
 Fields you will use:
@@ -185,6 +199,7 @@ Fields you will use:
 | Search | `query`, `rank`, `videoId`, `url`, `title`, `channelName`, `channelUrl`, `viewCount`, `publishedTimeText`, `durationSeconds`, `isShort`, `isLive`, `descriptionSnippet`, `transcript`, `transcriptLanguage`, `segments[]` |
 | Video Details | `videoId`, `title`, `description`, `channelName`, `channelSubscriberCount`, `viewCount`, `likeCount`, `commentCount`, `publishDate` (`YYYY-MM-DD`), `durationSeconds`, `hashtags[]`, `isLiveNow`, `collaborators[]`, `transcript` |
 | Comments | `videoId`, `commentId`, `text`, `author`, `likeCount`, `replyCount`, `publishedTimeText`, `isReply`, `parentCommentId`, `isPinned`, `isHearted`, `authorIsChannelOwner`, `commentUrl` |
+| Channel Scraper | `channelId`, `handle`, `title`, `url`, `description`, `subscriberCount` (rounded), `subscriberCountText`, `videoCount` (exact), `viewCount` (exact), `joinedDate` (`YYYY-MM-DD`), `country`, `isVerified`, `isOfficialArtist`, `links[]` (`title`, `url`), `hasBusinessEmail`, `keywords[]`, `avatarUrl`, `bannerUrl`, `foundBy`, `source`, `searchRank`, `latestVideos[]` |
 
 Report back: the exact input, rows returned per status, the cost worked out from the charged rows (for example 18 `ok` transcripts × $0.002 = $0.036; the run page in Apify Console shows the billed events), and the dataset link. When quoting a moment in a video, link it as `https://www.youtube.com/watch?v=<videoId>&t=<start rounded down>s` from `segments[].start`.
 
@@ -206,6 +221,8 @@ Total ≈ $1.10. Report top and bottom videos with numbers, recurring comment th
 
 **Summarize a channel's last N videos**: Channel Transcripts with `/videos`, `maxVideosPerSource: N`, `outputFormat: "text"`. Summarize each `text` separately, then combine. Mention which videos came back `no_transcript`.
 
+**Sponsor or influencer list** (channels in a niche, with size and contact route): Channel Scraper with `searchQueries` and `maxChannelsPerQuery: 50`. 3 keywords × 50 ≈ 150 channels ≈ $0.15. Filter on `subscriberCount` and `hasBusinessEmail`, list `links` for other contact routes, and say that subscriber counts are rounded. To check how the shortlist is doing lately, run Video Details on `<url>/videos` with `maxVideosPerSource: 10` (20 channels ≈ $0.30), or turn on `includeLatestVideos` in the first run for rounded views at no extra cost.
+
 **Comments across a channel**: Video Details with `maxVideosPerSource` to list the videos (Comments does not accept channel links), then Comments on the chosen `url`s. Estimate comments as videos × `maxComments`; this is where costs grow fastest.
 
 ## Calling the Actors: choose your interface
@@ -223,9 +240,9 @@ apify actors info "stonebridgeapi/youtube-search-scraper" --json \
 
 ### Option B: Apify MCP server
 
-Point any MCP client at the hosted server with the five Actors as tools (bearer `APIFY_TOKEN`, or OAuth):
+Point any MCP client at the hosted server with the six Actors as tools (bearer `APIFY_TOKEN`, or OAuth):
 
-`https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-channel-transcripts,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper`
+`https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-channel-transcripts,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-scraper`
 
 Pass the same input JSON. Docs: <https://docs.apify.com/platform/integrations/mcp>.
 
@@ -263,5 +280,7 @@ Show the user the one-line diff and let them install the package; do not add dep
 - **Fewer videos than expected from a channel** → `maxVideosPerSource` default (20 on Channel Transcripts) or the `/videos` tab excluded Shorts and live replays.
 - **A watch link with `&list=` returned one video** → video links win over the playlist parameter. Pass `https://www.youtube.com/playlist?list=<id>` for the playlist.
 - **Comments row with `error` and no comments** → comments are turned off, the video is private, or a channel link was passed. Not charged.
-- **0 rows and a status message such as "No videos to fetch" or "Add at least one search query"** → wrong field name; use `videos` (or `queries` for Search).
+- **Channel row `status: "not_found"`** → the channel was terminated or does not exist; `error` has YouTube's reason when it gives one. Not charged.
+- **`subscriberCount` is null on an `ok` channel row** → the channel hides its subscriber count.
+- **0 rows and a status message such as "No videos to fetch", "Add at least one search query" or "Add at least one channel or search query"** → wrong field name; use `videos` (or `queries` for Search, `channels` or `searchQueries` for the Channel Scraper).
 - For cost formulas, caps, the full status list and the limits of each Actor, see [references/gotchas.md](references/gotchas.md). For every input field with defaults, see [references/input-mapping.md](references/input-mapping.md).

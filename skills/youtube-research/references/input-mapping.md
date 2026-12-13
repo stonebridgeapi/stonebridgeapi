@@ -155,3 +155,38 @@ Example, channel stats for the 100 newest long-form videos:
 ```
 
 Upper bound: 100 × $0.0015 = $0.15.
+
+## Channel Scraper
+
+`stonebridgeapi/youtube-channel-scraper`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `channels` | array of strings | empty | Channel links in any form, `@handles`, channel IDs, or video links (you get the video's channel). |
+| `searchQueries` | array of strings | empty | Keywords to find channels, the same as YouTube search with the Channels filter. At least one of `channels` or `searchQueries` is needed. |
+| `maxChannelsPerQuery` | integer 1 to 500 | 20 | Channels per keyword, in YouTube's order. |
+| `includeLatestVideos` | boolean | `false` | Adds `latestVideos[]` (title, link, rounded views, relative upload time, length). Free. |
+| `maxLatestVideos` | integer 1 to 100 | 10 | Newest uploads per channel when the option above is on. |
+| `maxConcurrency` | integer 1 to 32 | 8 | Parallel requests. |
+
+| User intent | Input |
+|---|---|
+| "subscribers / size of these channels" | `"channels": [<links or @handles>]` |
+| "which channel made this video" | `"channels": [<video link>]` |
+| "find channels about X" / "influencers in X" | `"searchQueries": ["X"], "maxChannelsPerQuery": <N>` |
+| "which of them have a business email" | filter rows on `hasBusinessEmail` (the address itself is not returned) |
+| "and their latest uploads" | `"includeLatestVideos": true, "maxLatestVideos": <N>` |
+| "clean up this spreadsheet of channel links" | `"channels": [<column of links>]` |
+
+Example, a sponsor list from three keywords, with each channel's five newest uploads:
+
+```json
+{
+  "searchQueries": ["home espresso", "coffee grinder review", "latte art"],
+  "maxChannelsPerQuery": 50,
+  "includeLatestVideos": true,
+  "maxLatestVideos": 5
+}
+```
+
+Upper bound: 3 × 50 × $0.001 = $0.15 (fewer when the same channel turns up for more than one keyword; the newest videos are free).
