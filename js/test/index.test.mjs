@@ -218,6 +218,33 @@ test('getComments, getVideoDetails, getChannelTranscripts hit the right Actors',
   }
 });
 
+test('getChannels sends channels, keywords and newest videos to the channel scraper', async () => {
+  const row = { status: 'ok', channelId: 'UCBJycsmduvYEL83R_U4JriQ', handle: '@mkbhd', subscriberCount: 21500000 };
+  let fetch = runFetch({ items: [row] });
+  assert.deepEqual(await sb.getChannels('@mkbhd', { token: 't', fetch }), [row]);
+  assert.match(fetch.calls[0].url, /acts\/stonebridgeapi~youtube-channel-scraper\/runs\?waitForFinish=60$/);
+  assert.deepEqual(fetch.calls[0].body, { channels: ['@mkbhd'] });
+
+  fetch = runFetch({ items: [row] });
+  await sb.getChannels(['https://www.youtube.com/@mkbhd', ' '], { searchQueries: 'n8n tutorial', maxChannelsPerQuery: 5,
+    includeLatestVideos: true, maxLatestVideos: 3, maxChargeUsd: 0.5, token: 't', fetch });
+  assert.match(fetch.calls[0].url, /youtube-channel-scraper\/runs\?waitForFinish=60&maxTotalChargeUsd=0.5$/);
+  assert.deepEqual(fetch.calls[0].body, { channels: ['https://www.youtube.com/@mkbhd'], searchQueries: ['n8n tutorial'],
+    maxChannelsPerQuery: 5, includeLatestVideos: true, maxLatestVideos: 3 });
+
+  fetch = runFetch({ items: [] });
+  await sb.getChannels(null, { searchQueries: ['n8n tutorial'], token: 't', fetch });
+  assert.deepEqual(fetch.calls[0].body, { searchQueries: ['n8n tutorial'], maxChannelsPerQuery: 20 });
+
+  fetch = runFetch({ items: [] });
+  assert.deepEqual(await sb.getChannels([], { token: 't', fetch }), []);
+  assert.deepEqual(await sb.getChannels(undefined, { token: 't', fetch }), []);
+  assert.equal(fetch.calls.length, 0);
+  assert.equal(sb.ACTORS.channels, 'stonebridgeapi~youtube-channel-scraper');
+  assert.equal(typeof cjs.getChannels, 'function');
+  assert.equal(cjs.default.getChannels, cjs.getChannels);
+});
+
 test('failed run throws with the run link; empty input makes no call', async () => {
   await assert.rejects(sb.getComments(['x'], { token: 't', fetch: runFetch({ items: [], finalStatus: 'FAILED' }) }), /status FAILED.*runs\/run1/);
   const fetch = runFetch({ items: [] });

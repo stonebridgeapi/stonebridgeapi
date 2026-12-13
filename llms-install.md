@@ -1,6 +1,6 @@
 # Installing the Stonebridge YouTube MCP server
 
-Six YouTube tools for any MCP client: `get_youtube_transcript`, `get_youtube_transcripts`, `search_youtube`, `get_youtube_comments`, `get_youtube_video_details`, `get_youtube_channel_transcripts`. They keep working from servers and cloud IPs, where fetching youtube.com directly gets blocked.
+Seven YouTube tools for any MCP client: `get_youtube_transcript`, `get_youtube_transcripts`, `search_youtube`, `get_youtube_comments`, `get_youtube_video_details`, `get_youtube_channel_details`, `get_youtube_channel_transcripts`. They keep working from servers and cloud IPs, where fetching youtube.com directly gets blocked.
 
 ## Requirements
 
@@ -33,4 +33,4 @@ Call `get_youtube_transcript` with `{"video": "dQw4w9WgXcQ"}`. It returns the ti
 
 ## Cost
 
-Billed per result on the user's Apify account: transcripts $2 per 1,000, search $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos. Apify's free plan includes $5 of usage every month.
+Billed per result on the user's Apify account: transcripts $2 per 1,000, search $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos, channel details $1 per 1,000 channels. Apify's free plan includes $5 of usage every month.

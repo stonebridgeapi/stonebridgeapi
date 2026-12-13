@@ -82,7 +82,7 @@ export declare function parseCaptionXml(xml: string, lang?: string): TranscriptR
 
 // ---- more YouTube data ----
 export declare const ACTORS: {
-  transcripts: string; channelTranscripts: string; search: string; comments: string; videoDetails: string;
+  transcripts: string; channelTranscripts: string; search: string; comments: string; videoDetails: string; channels: string;
 };
 
 export interface CallOptions {
@@ -162,6 +162,47 @@ export interface VideoDetails {
   [key: string]: unknown;
 }
 
+export interface ChannelOptions extends CallOptions {
+  /** Find channels by keyword, the same as YouTube search with the Channels filter. */
+  searchQueries?: string | string[];
+  /** Channels per keyword, in YouTube's order. Default 20, up to 500. */
+  maxChannelsPerQuery?: number;
+  /** Add the newest uploads of each channel (free). */
+  includeLatestVideos?: boolean;
+  /** Newest uploads per channel when includeLatestVideos is on. Default 10, up to 100. */
+  maxLatestVideos?: number;
+}
+
+export interface ChannelVideo {
+  videoId: string; title: string; url: string;
+  /** Rounded, as on the channel page. Null for live streams. */
+  viewCount: number | null; viewCountText?: string;
+  /** Relative, e.g. "3 days ago". */
+  publishedTimeText?: string; durationText?: string | null; durationSeconds?: number | null;
+}
+
+export interface ChannelDetails {
+  /** The link, handle or keyword that found the channel. */
+  foundBy: string; source: 'input' | 'search'; searchRank: number | null;
+  status: 'ok' | 'not_found' | 'invalid_input' | 'error'; error?: string;
+  channelId: string | null; handle?: string | null; title?: string; url: string | null; description?: string | null;
+  /** Rounded the way YouTube shows it (21.5M becomes 21500000). Null when the channel hides it. */
+  subscriberCount?: number | null; subscriberCountText?: string | null;
+  /** Exact. */
+  videoCount?: number | null;
+  /** Exact total views of the channel. */
+  viewCount?: number | null;
+  /** YYYY-MM-DD. */
+  joinedDate?: string | null; joinedDateText?: string | null; country?: string | null;
+  isVerified?: boolean; isOfficialArtist?: boolean; avatarUrl?: string | null; bannerUrl?: string | null;
+  links?: { title: string; url: string }[];
+  /** Whether the About section offers a business email. The email itself is never returned. */
+  hasBusinessEmail?: boolean;
+  keywords?: string[]; isFamilySafe?: boolean | null;
+  latestVideos?: ChannelVideo[];
+  [key: string]: unknown;
+}
+
 export interface ChannelTranscriptOptions extends CallOptions {
   /** Videos per channel or playlist, newest first. Default 20, up to 20,000. */
   maxVideos?: number;
@@ -181,6 +222,8 @@ export declare function searchVideos(queries: string | string[], options?: Searc
 export declare function getComments(videos: string | string[], options?: CommentOptions): Promise<CommentResult[]>;
 /** Video details for videos, channels or playlists. $1.50 per 1,000 videos. */
 export declare function getVideoDetails(videos: string | string[], options?: VideoDetailsOptions): Promise<VideoDetails[]>;
+/** Channel details from links, @handles, channel IDs or video links, or found by keyword. $1 per 1,000 channels. */
+export declare function getChannels(channels?: string | string[] | null, options?: ChannelOptions): Promise<ChannelDetails[]>;
 /** Every transcript from channels or playlists. $2 per 1,000 transcripts. */
 export declare function getChannelTranscripts(channels: string | string[], options?: ChannelTranscriptOptions): Promise<TranscriptResult[]>;
 
@@ -188,6 +231,6 @@ declare const _default: {
   getTranscript: typeof getTranscript; getTranscripts: typeof getTranscripts; fetchTranscript: typeof fetchTranscript; parseCaptionXml: typeof parseCaptionXml;
   YoutubeTranscript: typeof YoutubeTranscript; extractVideoId: typeof extractVideoId; runActor: typeof runActor; VERSION: string;
   searchVideos: typeof searchVideos; getComments: typeof getComments; getVideoDetails: typeof getVideoDetails;
-  getChannelTranscripts: typeof getChannelTranscripts; callActor: typeof callActor; ACTORS: typeof ACTORS;
+  getChannels: typeof getChannels; getChannelTranscripts: typeof getChannelTranscripts; callActor: typeof callActor; ACTORS: typeof ACTORS;
 };
 export default _default;

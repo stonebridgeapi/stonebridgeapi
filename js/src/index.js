@@ -3,7 +3,7 @@
 // No dependencies. The youtube-transcript drop-in asks YouTube directly first and only uses
 // Stonebridge when YouTube refuses. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;
@@ -319,7 +319,7 @@ export class YoutubeTranscript {
 
 export const fetchTranscript = (videoId, config) => YoutubeTranscript.fetchTranscript(videoId, config);
 
-// ---- more YouTube data: search, comments, video details, channel transcripts ----
+// ---- more YouTube data: search, comments, video details, channel details, channel transcripts ----
 
 export const ACTORS = {
   transcripts: 'stonebridgeapi~youtube-transcript-api',
@@ -327,6 +327,7 @@ export const ACTORS = {
   search: 'stonebridgeapi~youtube-search-scraper',
   comments: 'stonebridgeapi~youtube-comments-scraper',
   videoDetails: 'stonebridgeapi~youtube-video-details-scraper',
+  channels: 'stonebridgeapi~youtube-channel-scraper',
 };
 const RUNNING = new Set(['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING']);
 
@@ -448,6 +449,29 @@ export async function getVideoDetails(videos, options = {}) {
 }
 
 /**
+ * Details of YouTube channels: subscribers, exact total views and video count, join date, country,
+ * About links, avatar and banner, and whether the channel has a business email (the email itself is
+ * never returned). Subscribers are rounded the way YouTube shows them. $1 per 1,000 channels;
+ * channels that are not found or terminated are free, and the newest videos are free.
+ * @param {string|string[]} [channels] channel links, @handles, channel IDs, or video links (you get the video's channel)
+ * @param {object} [options] { searchQueries (find channels by keyword), maxChannelsPerQuery (default 20, up to 500),
+ *   includeLatestVideos, maxLatestVideos (default 10, up to 100), token, maxChargeUsd }
+ */
+export async function getChannels(channels, options = {}) {
+  const c = list(channels);
+  const q = list(options.searchQueries);
+  if (!c.length && !q.length) return [];
+  return callActor(ACTORS.channels, {
+    channels: c.length ? c : undefined,
+    searchQueries: q.length ? q : undefined,
+    maxChannelsPerQuery: q.length ? options.maxChannelsPerQuery ?? 20 : undefined,
+    includeLatestVideos: options.includeLatestVideos || undefined,
+    maxLatestVideos: options.includeLatestVideos ? options.maxLatestVideos ?? 10 : undefined,
+    ...pick(options, ['maxConcurrency']),
+  }, pick(options, CALL_OPTS));
+}
+
+/**
  * Every transcript from one or more channels or playlists, newest first. $2 per 1,000 transcripts;
  * listing and videos without captions are free. Results have the same shape as getTranscripts().
  * @param {string|string[]} channels channel (@handle, /channel/UC..., /videos, /shorts, /streams) or playlist links
@@ -466,5 +490,5 @@ export async function getChannelTranscripts(channels, options = {}) {
 
 export default {
   getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION, parseCaptionXml,
-  searchVideos, getComments, getVideoDetails, getChannelTranscripts, callActor, ACTORS,
+  searchVideos, getComments, getVideoDetails, getChannels, getChannelTranscripts, callActor, ACTORS,
 };

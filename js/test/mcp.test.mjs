@@ -39,6 +39,16 @@ const RUN_ITEMS = {
     { input: 'xxxxxxxxxxx', videoId: 'xxxxxxxxxxx', status: 'not_found', error: 'Video is private, removed or does not exist.' },
   ],
   'youtube-channel-transcripts': [OK, NO_CAPS],
+  'youtube-channel-scraper': [
+    { foundBy: '@mkbhd', source: 'input', searchRank: null, channelId: 'UCBJycsmduvYEL83R_U4JriQ', handle: '@mkbhd', title: 'Marques Brownlee',
+      url: 'https://www.youtube.com/@mkbhd', status: 'ok', description: 'MKBHD: Quality Tech Videos', subscriberCount: 21500000,
+      subscriberCountText: '21.5M subscribers', videoCount: 1873, viewCount: 5955559691, joinedDate: '2008-03-21', country: 'United States',
+      isVerified: true, isOfficialArtist: false, links: [{ title: 'Twitter', url: 'http://twitter.com/MKBHD' }], hasBusinessEmail: true,
+      latestVideos: [{ videoId: 'E-LHnS-93Do', title: '10Gbps!', url: 'https://www.youtube.com/watch?v=E-LHnS-93Do', viewCount: 1700000,
+        viewCountText: '1.7M views', publishedTimeText: '3 days ago', durationText: '1:33', durationSeconds: 93 }] },
+    { foundBy: 'https://www.youtube.com/channel/UCvsye7V9psc-APX6wV1twLg', source: 'input', searchRank: null, channelId: 'UCvsye7V9psc-APX6wV1twLg',
+      url: 'https://www.youtube.com/channel/UCvsye7V9psc-APX6wV1twLg', status: 'not_found', error: 'This account has been terminated.' },
+  ],
 };
 
 const calls = [];
@@ -156,7 +166,7 @@ test('tools/list describes every tool', async () => {
   const { result } = await s.request('tools/list');
   const names = result.tools.map((t) => t.name);
   assert.deepEqual(names, ['get_youtube_transcript', 'get_youtube_transcripts', 'search_youtube', 'get_youtube_comments',
-    'get_youtube_video_details', 'get_youtube_channel_transcripts']);
+    'get_youtube_video_details', 'get_youtube_channel_details', 'get_youtube_channel_transcripts']);
   for (const t of result.tools) assert.equal(t.annotations.readOnlyHint, true, t.name);
   const one = result.tools[0];
   assert.deepEqual(one.inputSchema.required, ['video']);
@@ -276,6 +286,30 @@ test('search_youtube, comments, details and channel tools', async () => {
 
   const missing = await s.request('tools/call', { name: 'search_youtube', arguments: {} });
   assert.equal(missing.result.isError, true);
+  await s.close();
+});
+
+test('get_youtube_channel_details', async () => {
+  const { s } = await initialized();
+  const r = await s.request('tools/call', { name: 'get_youtube_channel_details', arguments: {
+    channels: ['@mkbhd', 'https://www.youtube.com/channel/UCvsye7V9psc-APX6wV1twLg'], include_latest_videos: true, max_latest_videos: 99 } });
+  const out = r.result.content[0].text;
+  assert.equal(lastRun.actor, 'youtube-channel-scraper');
+  assert.deepEqual(lastRun.input, { channels: ['@mkbhd', 'https://www.youtube.com/channel/UCvsye7V9psc-APX6wV1twLg'], includeLatestVideos: true, maxLatestVideos: 30 });
+  assert.equal(r.result.isError, undefined);
+  assert.match(out, /^1 of 2 channels found\./);
+  assert.match(out, /Channel: Marques Brownlee \(@mkbhd\), verified\nSubscribers: 21\.5M subscribers \(rounded by YouTube\)\nStats: 1,873 videos, 5,955,559,691 total views\nJoined: 2008-03-21\nCountry: United States/);
+  assert.match(out, /Business email: yes \(not shown; contact them through YouTube\)\nLinks: Twitter http:\/\/twitter\.com\/MKBHD/);
+  assert.match(out, /  - 10Gbps! · 1\.7M views · 3 days ago · 1:33\n    https:\/\/www\.youtube\.com\/watch\?v=E-LHnS-93Do/);
+  assert.match(out, /UCvsye7V9psc-APX6wV1twLg: not_found \(This account has been terminated\.\)/);
+
+  await s.request('tools/call', { name: 'get_youtube_channel_details', arguments: { search_query: 'n8n tutorial', max_channels: 3 } });
+  assert.deepEqual(lastRun.input, { searchQueries: ['n8n tutorial'], maxChannelsPerQuery: 3 });
+
+  calls.length = 0;
+  const missing = await s.request('tools/call', { name: 'get_youtube_channel_details', arguments: { channels: [' '] } });
+  assert.equal(missing.result.isError, true);
+  assert.equal(calls.length, 0);
   await s.close();
 });
 

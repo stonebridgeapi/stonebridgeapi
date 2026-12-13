@@ -1,4 +1,4 @@
-# Stonebridge API: YouTube transcripts, search, comments and video details that work from servers
+# Stonebridge API: YouTube transcripts, search, comments, video and channel details that work from servers
 
 **Fix for `RequestBlocked`, `IpBlocked`, `Sign in to confirm you're not a bot` and `HTTP Error 429` when fetching YouTube transcripts from AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku or GitHub Actions.**
 
@@ -92,9 +92,12 @@ Same token, same packages:
 | [Search + transcripts](https://apify.com/stonebridgeapi/youtube-search-scraper) | `search("n8n tutorial", 20)` | `searchVideos('n8n tutorial', { maxResults: 20 })` | $1.50 / 1,000 results |
 | [Comments](https://apify.com/stonebridgeapi/youtube-comments-scraper) | `comments("dQw4w9WgXcQ", 500)` | `getComments('dQw4w9WgXcQ', { maxComments: 500 })` | $1 / 1,000 comments |
 | [Video details](https://apify.com/stonebridgeapi/youtube-video-details-scraper) | `video_details(["@freecodecamp"])` | `getVideoDetails(['@freecodecamp'])` | $1.50 / 1,000 videos |
+| [Channel details](https://apify.com/stonebridgeapi/youtube-channel-scraper) | `channels(["@mkbhd"], search_queries=["n8n tutorial"])` | `getChannels(['@mkbhd'], { searchQueries: ['n8n tutorial'] })` | $1 / 1,000 channels |
 | [Channel transcripts](https://apify.com/stonebridgeapi/youtube-channel-transcripts) | `channel_transcripts("@freecodecamp", 10)` | `getChannelTranscripts('@freecodecamp', { maxVideos: 10 })` | $2 / 1,000 transcripts |
 
 Channel links can be `https://www.youtube.com/@name` (add `/videos`, `/shorts` or `/streams` for one tab), `/channel/UC...` or a playlist link.
+
+Channel details give exact total views and video count, join date, country, the About links and whether the channel has a business email. Subscribers are rounded the way YouTube shows them (`21.5M`), and the business email itself is never returned. Channels that are not found or terminated are free.
 
 ## REST API
 
@@ -134,6 +137,7 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 | `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
 | `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |
 | `get_youtube_video_details` | Exact views and likes, comment count, date, length, description, subscribers; also for a whole channel |
+| `get_youtube_channel_details` | Subscribers (rounded as YouTube shows them), exact total views and video count, join date, country, About links, business email yes/no; or find channels by keyword |
 | `get_youtube_channel_transcripts` | Transcripts of a channel's or playlist's newest videos |
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
@@ -160,7 +164,7 @@ claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebr
 
 `npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
 
-No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
+No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 
 As an agent skill (Claude Code, Codex, Cursor and other agents that read `SKILL.md`), so the agent knows which Actor to call and what it costs:
 
@@ -170,7 +174,7 @@ npx skills add stonebridgeapi/stonebridgeapi
 
 ## No-code
 
-**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api` (or `youtube-search-scraper`, `youtube-comments-scraper`, `youtube-video-details-scraper`, `youtube-channel-transcripts`).
+**n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api` (or `youtube-search-scraper`, `youtube-comments-scraper`, `youtube-video-details-scraper`, `youtube-channel-scraper`, `youtube-channel-transcripts`).
 
 ## Pricing
 

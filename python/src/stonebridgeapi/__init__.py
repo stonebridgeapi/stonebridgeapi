@@ -1,4 +1,4 @@
-"""YouTube transcripts, search, comments and video details that work from servers
+"""YouTube transcripts, search, comments, video and channel details that work from servers
 (AWS, GCP, Vercel, Render, Railway, Fly.io).
 
 Two ways to get transcripts:
@@ -14,10 +14,11 @@ Two ways to get transcripts:
 
 More YouTube data, same token:
 
-    from stonebridgeapi import search, comments, video_details, channel_transcripts
+    from stonebridgeapi import search, comments, video_details, channels, channel_transcripts
     videos = search("n8n tutorial", 20, upload_date="month", include_transcripts=True)
     rows = comments("dQw4w9WgXcQ", 500, sort_by="newest")
     stats = video_details(["https://www.youtube.com/@freecodecamp/videos"], max_videos_per_source=50)
+    chans = channels(["@mkbhd"], search_queries=["n8n tutorial"])
     texts = channel_transcripts("https://www.youtube.com/@freecodecamp", 10)
 
 Needs an Apify API token in the APIFY_TOKEN environment variable.
@@ -43,7 +44,7 @@ from ._errors import (
     YouTubeTranscriptApiException,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "get_transcript", "get_transcripts", "Transcript", "Segment", "Chapter",
@@ -51,7 +52,7 @@ __all__ = [
     "StonebridgeError", "AuthenticationError", "InsufficientCreditError",
     "YouTubeTranscriptApiException", "CouldNotRetrieveTranscript", "TranscriptsDisabled",
     "NoTranscriptFound", "InvalidVideoId", "VideoUnavailable", "Client", "__version__",
-    "search", "comments", "video_details", "channel_transcripts", "ACTORS",
+    "search", "comments", "video_details", "channels", "get_channels", "channel_transcripts", "ACTORS",
 ]
 
 _LANG_NAMES = {
@@ -402,4 +403,4 @@ class YouTubeTranscriptApi:
 
 # ---- more YouTube data -------------------------------------------------------
 
-from ._data import ACTORS, channel_transcripts, comments, search, video_details  # noqa: E402
+from ._data import ACTORS, channel_transcripts, channels, comments, get_channels, search, video_details  # noqa: E402

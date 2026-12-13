@@ -8,7 +8,7 @@ Get the transcript of any YouTube video from **AWS, Google Cloud, Azure, Vercel,
 pip install stonebridgeapi
 ```
 
-The same package also does YouTube **search, comments, video details and whole-channel transcripts**: see [More YouTube data](#more-youtube-data).
+The same package also does YouTube **search, comments, video details, channel details and whole-channel transcripts**: see [More YouTube data](#more-youtube-data).
 
 Already using `youtube-transcript-api`? Change one line:
 
@@ -108,7 +108,7 @@ Accepted inputs: 11-character video IDs, `youtube.com/watch?v=`, `youtu.be/`, `/
 The same token runs these. Each call starts a run on Apify, waits for it (no time limit) and returns plain dicts you can pass to `pandas.DataFrame(rows)`.
 
 ```python
-from stonebridgeapi import search, comments, video_details, channel_transcripts
+from stonebridgeapi import search, comments, video_details, channels, channel_transcripts
 
 # Search, with the full transcript of each video ($1.50 / 1,000 results + $2 / 1,000 transcripts)
 videos = search("n8n tutorial", 20, upload_date="month", sort_by="views", include_transcripts=True)
@@ -123,6 +123,10 @@ print(rows[0]["author"], rows[0]["likeCount"], rows[0]["text"])
 stats = video_details(["https://www.youtube.com/@freecodecamp/videos"], max_videos_per_source=50)
 print(stats[0]["title"], stats[0]["viewCount"], stats[0]["likeCount"], stats[0]["publishDate"])
 
+# Channel details: subscribers, total views, links, business email yes/no ($1 / 1,000 channels)
+chans = channels(["@mkbhd", "https://www.youtube.com/@veritasium"], search_queries=["n8n tutorial"], max_channels_per_query=20)
+print(chans[0]["title"], chans[0]["subscriberCount"], chans[0]["viewCount"], chans[0]["hasBusinessEmail"])
+
 # Every transcript from a channel or playlist, newest first ($2 / 1,000)
 for t in channel_transcripts("https://www.youtube.com/@freecodecamp", 10, "en"):
     print(t.title, t.ok, len(t.text))
@@ -133,9 +137,12 @@ for t in channel_transcripts("https://www.youtube.com/@freecodecamp", 10, "en"):
 | `search(queries, max_results=20)` | `sort_by` (`relevance`, `views`), `upload_date` (`hour`, `today`, `week`, `month`, `year`), `duration` (`short`, `medium`, `long`), `include_shorts`, `only_with_captions`, `only_live`, `include_transcripts`, `transcript_language` |
 | `comments(videos, max_comments=100)` | `sort_by` (`top`, `newest`), `include_replies`, `max_replies_per_comment` |
 | `video_details(videos)` | `max_videos_per_source`, `include_transcripts`, `transcript_language` |
+| `channels(channels=None)` | `search_queries`, `max_channels_per_query` (20), `include_latest_videos`, `max_latest_videos` (10) |
 | `channel_transcripts(channels, max_videos=20, language=None)` | `output_format` (`text`, `segments`, `srt`, `vtt`, `all`) |
 
 Every function also takes `max_charge_usd` (stop the run at that spend) and `token`. Videos, channels and playlists can be links, IDs or `@handles`.
+
+`channels()` also takes video links (you get the video's channel); `get_channels()` is the same function. `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `None` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
 
 ## Command line
 
@@ -158,7 +165,7 @@ You pay per transcript returned, through your Apify account: **$2 per 1,000 tran
 
 **Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month. Transcripts the drop-in gets straight from YouTube cost nothing at all.
 
-Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos.
+Search is $1.50 per 1,000 results, comments $1 per 1,000, video details $1.50 per 1,000 videos, channel details $1 per 1,000 channels.
 
 ## FAQ
 

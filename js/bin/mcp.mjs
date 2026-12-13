@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Stonebridge MCP server: YouTube transcripts, search, comments and video details as MCP tools, over stdio. No dependencies.
+// Stonebridge MCP server: YouTube transcripts, search, comments, video and channel details as MCP tools, over stdio. No dependencies.
 //   npx -y stonebridgeapi mcp          (or: npx -y -p stonebridgeapi stonebridgeapi-mcp)
 // Needs APIFY_TOKEN in the environment. Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
 // Only protocol messages go to stdout; logs go to stderr.
 import {
-  getTranscripts, searchVideos, getComments, getVideoDetails, getChannelTranscripts,
+  getTranscripts, searchVideos, getComments, getVideoDetails, getChannels, getChannelTranscripts,
   AuthenticationError, StonebridgeError, VERSION,
 } from '../dist/index.mjs';
 
@@ -17,6 +17,7 @@ const MAX_BATCH = 50;
 const MAX_SEARCH = 50;
 const MAX_COMMENTS = 500;
 const MAX_CHANNEL = 25;
+const MAX_LATEST = 30;
 // Multi-video answers share one budget so they stay under MCP clients' output limits
 // (Claude Code's default is 25,000 tokens). One video on its own is never cut.
 const OUTPUT_BUDGET = 64_000;
@@ -145,6 +146,30 @@ const TOOLS = [
       required: ['videos'],
     },
     annotations: { title: 'Get YouTube video details', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'get_youtube_channel_details',
+    title: 'Get YouTube channel details',
+    description:
+      'Get details of YouTube channels: subscribers, exact total views and video count, join date, country, verified badge, ' +
+      'description, the links from the About section, and whether the channel has a business email (the email itself is never shown). ' +
+      'Subscribers are rounded the way YouTube shows them. Accepts channel links, @handles, channel IDs or video links, ' +
+      'or a search_query to find channels on a topic. Optionally adds each channel\'s newest videos. ' +
+      'Use it to size up a creator, compare channels or build a list of channels in a niche.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        channels: {
+          type: 'array', items: { type: 'string' }, maxItems: MAX_BATCH,
+          description: `Channel links (https://www.youtube.com/@name, /channel/UC...), @handles, channel IDs, or video links to get the video's channel (up to ${MAX_BATCH}).`,
+        },
+        search_query: { type: 'string', description: 'Find channels by keyword instead of (or as well as) naming them, like YouTube search with the Channels filter.' },
+        max_channels: { type: 'integer', minimum: 1, maximum: MAX_BATCH, default: 10, description: `For search_query: how many channels to return (1 to ${MAX_BATCH}).` },
+        include_latest_videos: { type: 'boolean', default: false, description: 'Also list each channel\'s newest uploads with views, upload time and length.' },
+        max_latest_videos: { type: 'integer', minimum: 1, maximum: MAX_LATEST, default: 5, description: `How many newest uploads per channel (1 to ${MAX_LATEST}).` },
+      },
+    },
+    annotations: { title: 'Get YouTube channel details', readOnlyHint: true, openWorldHint: true },
   },
   {
     name: 'get_youtube_channel_transcripts',
@@ -367,6 +392,45 @@ async function detailsTool(args) {
   return text([`${ok} of ${results.length} videos found.`, ...results.map((r, i) => `## ${i + 1}.\n${detailsBlock(r)}`)].join('\n\n'), ok === 0);
 }
 
+function channelBlock(r) {
+  if (r.status !== 'ok') return `${r.foundBy ?? r.url ?? r.channelId}: ${r.status}${r.error ? ` (${r.error})` : ''}`;
+  const lines = [`Channel: ${r.title ?? '?'}${r.handle ? ` (${r.handle})` : ''}${r.isVerified ? ', verified' : ''}`];
+  lines.push(`Subscribers: ${r.subscriberCountText ?? (r.subscriberCount == null ? 'hidden' : num(r.subscriberCount))}` +
+    (r.subscriberCount != null ? ' (rounded by YouTube)' : ''));
+  const stats = [r.videoCount != null ? `${num(r.videoCount)} videos` : null, r.viewCount != null ? `${num(r.viewCount)} total views` : null].filter(Boolean).join(', ');
+  if (stats) lines.push(`Stats: ${stats}`);
+  if (r.joinedDate || r.joinedDateText) lines.push(`Joined: ${r.joinedDate ?? r.joinedDateText}`);
+  if (r.country) lines.push(`Country: ${r.country}`);
+  lines.push(`Business email: ${r.hasBusinessEmail ? 'yes (not shown; contact them through YouTube)' : 'no'}`);
+  if (r.links?.length) lines.push(`Links: ${r.links.map((l) => (l.title ? `${l.title} ${l.url}` : l.url)).join(', ')}`);
+  if (r.source === 'search') lines.push(`Found by: "${r.foundBy}" (rank ${r.searchRank})`);
+  lines.push(`Link: ${r.url}`);
+  if (r.description) lines.push(`Description:\n${cut(r.description, 1500).replace(/call get_youtube_transcript on this video for the full text/, 'description shortened')}`);
+  if (Array.isArray(r.latestVideos) && r.latestVideos.length) {
+    lines.push('Newest videos:');
+    for (const v of r.latestVideos) {
+      lines.push(`  - ${[v.title, v.viewCountText, v.publishedTimeText, v.durationText].filter(Boolean).join(' · ')}\n    ${v.url}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+async function channelDetailsTool(args) {
+  const channels = Array.isArray(args.channels) ? args.channels.filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim()) : [];
+  const query = typeof args.search_query === 'string' ? args.search_query.trim() : '';
+  if (!channels.length && !query) return text('Missing "channels" or "search_query": pass YouTube channel links or @handles, or a keyword to find channels.', true);
+  if (channels.length > MAX_BATCH) return text(`Too many channels (${channels.length}). Send at most ${MAX_BATCH} per call.`, true);
+  const withVideos = args.include_latest_videos === true || args.include_latest_videos === 'true';
+  const { results, error } = await guarded(() => getChannels(channels, {
+    searchQueries: query || undefined, maxChannelsPerQuery: query ? clampInt(args.max_channels, 1, MAX_BATCH, 10) : undefined,
+    includeLatestVideos: withVideos || undefined, maxLatestVideos: withVideos ? clampInt(args.max_latest_videos, 1, MAX_LATEST, 5) : undefined,
+  }));
+  if (error) return error;
+  if (!results.length) return text(query && !channels.length ? `No channels found for "${query}".` : 'No channels found for those links.', true);
+  const ok = results.filter((r) => r.status === 'ok').length;
+  return text([`${ok} of ${results.length} channels found.`, ...results.map((r, i) => `## ${i + 1}.\n${channelBlock(r)}`)].join('\n\n'), ok === 0);
+}
+
 async function channelTool(args) {
   const channel = typeof args.channel === 'string' ? args.channel.trim() : '';
   if (!channel) return text('Missing "channel": pass a YouTube channel or playlist link.', true);
@@ -388,7 +452,8 @@ async function channelTool(args) {
 
 const HANDLERS = {
   get_youtube_transcript: getOne, get_youtube_transcripts: getMany, search_youtube: searchTool,
-  get_youtube_comments: commentsTool, get_youtube_video_details: detailsTool, get_youtube_channel_transcripts: channelTool,
+  get_youtube_comments: commentsTool, get_youtube_video_details: detailsTool, get_youtube_channel_details: channelDetailsTool,
+  get_youtube_channel_transcripts: channelTool,
 };
 
 // ---------- JSON-RPC over stdio ----------
@@ -413,6 +478,7 @@ async function dispatch(method, params) {
           'What a video says: get_youtube_transcript (one) or get_youtube_transcripts (up to 50). ' +
           'Find videos on a topic: search_youtube (set include_transcripts to read them too). ' +
           'What viewers say: get_youtube_comments. Views, likes, dates, descriptions: get_youtube_video_details. ' +
+          'Subscribers, total views and links of a channel, or channels on a topic: get_youtube_channel_details. ' +
           'What a channel covers: get_youtube_channel_transcripts.',
       };
     }

@@ -171,6 +171,29 @@ def test_comments_details_channel_hit_the_right_actors():
     assert [r.status for r in res] == ["ok", "no_transcript"] and res[0].segments[0].duration == 4.5
 
 
+def test_channels_hit_the_channel_scraper():
+    row = {"status": "ok", "channelId": "UCBJycsmduvYEL83R_U4JriQ", "handle": "@mkbhd", "subscriberCount": 21500000}
+    c = RunClient([row])
+    assert sb.channels("@mkbhd", client=c) == [row]
+    method, url, payload, _ = c.calls[0]
+    assert method == "POST" and url.endswith("/acts/stonebridgeapi~youtube-channel-scraper/runs?waitForFinish=60")
+    assert payload == {"channels": ["@mkbhd"]}
+
+    c = RunClient([row])
+    sb.get_channels(["https://www.youtube.com/@mkbhd", " "], search_queries="n8n tutorial", max_channels_per_query=5,
+                    include_latest_videos=True, max_latest_videos=3, max_charge_usd=0.5, client=c)
+    assert c.calls[0][1].endswith("youtube-channel-scraper/runs?waitForFinish=60&maxTotalChargeUsd=0.5")
+    assert c.calls[0][2] == {"channels": ["https://www.youtube.com/@mkbhd"], "searchQueries": ["n8n tutorial"],
+                             "maxChannelsPerQuery": 5, "includeLatestVideos": True, "maxLatestVideos": 3}
+
+    c = RunClient([])
+    sb.channels(search_queries=["n8n tutorial"], client=c)
+    assert c.calls[0][2] == {"searchQueries": ["n8n tutorial"], "maxChannelsPerQuery": 20}
+    c = RunClient([])
+    assert sb.channels([], client=c) == [] and sb.channels(client=c) == [] and c.calls == []
+    assert sb.get_channels is sb.channels and sb.ACTORS["channels"] == "stonebridgeapi~youtube-channel-scraper"
+
+
 def test_failed_run_raises_and_empty_input_makes_no_call():
     with pytest.raises(sb.StonebridgeError, match="status FAILED.*runs/run1"):
         sb.comments(["x"], client=RunClient([], final="FAILED"))
