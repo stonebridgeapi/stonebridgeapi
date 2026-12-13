@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Stonebridge API</title>
+<meta name="description" content="What data the Stonebridge YouTube Actors, Python and npm packages, MCP server, Dify plugin and this website send, store and share.">
+<link rel="canonical" href="https://stonebridgeapi.com/privacy/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:title" content="Privacy | Stonebridge API">
+<meta property="og:description" content="What data the Stonebridge YouTube Actors, Python and npm packages, MCP server, Dify plugin and this website send, store and share.">
+<meta property="og:url" content="https://stonebridgeapi.com/privacy/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/docs.css">
+<style>.policy h2:not(:first-child){margin-top:32px}</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<a class="mark" href="/">
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
+<span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
+</a>
+<nav class="links" aria-label="Main"><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="/#docs">Docs</a><a href="/#pricing">Pricing</a><a href="/#agents">AI agents</a></nav>
+<div class="right"><a class="gh" href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a class="btn sm" href="https://console.apify.com/settings/integrations">Get API token</a></div>
+</div></header>
+
+<main>
+<section class="doc-hero"><div class="w">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Privacy</span></nav>
+<h1>Privacy</h1>
+<p class="doc-lead">What the Stonebridge YouTube Actors, the <code>stonebridgeapi</code> Python and npm packages, the MCP server, the Dify plugin and this website send, store and share. Last updated December 14, 2026.</p>
+</div></section>
+
+<section class="band toned"><div class="w">
+<div class="prose policy" style="max-width:72ch">
+<h2>The short version</h2>
+<p>Stonebridge runs no servers of its own and keeps no database of your requests. Everything runs as Actors on <a href="https://apify.com">Apify</a>, under your own Apify account and API token. Stonebridge does not see your inputs or results unless you choose to share a run with us.</p>
+
+<h2>The Actors on Apify</h2>
+<p>When you run a Stonebridge Actor (YouTube Transcript API, Channel Transcripts, Search Scraper, Comments Scraper, Video Details Scraper or Channel Scraper), Apify stores the run's input, log and results in your Apify account, under your Apify data retention settings. You can view and delete them there.</p>
+<p>The Actors run with Apify's limited permissions, so they can write only to their own run storage and cannot read the rest of your account. The Actor code contacts only YouTube, to read public video, transcript, comment and channel data. It sends nothing to Stonebridge.</p>
+<p>As the developer, Stonebridge gets usage statistics from Apify, such as how many runs and billed results each Actor had. We do not see your runs' inputs, logs or results unless you share them, for example through Apify's opt-in "Share run data with developers" setting or by sending us a run link when reporting a problem.</p>
+
+<h2>The Python and npm packages and the MCP server</h2>
+<p>The <code>stonebridgeapi</code> packages and MCP server run on your own machine or server. They send requests to the Apify API (<code>api.apify.com</code>) with the token you give them, which they read from <code>APIFY_TOKEN</code> or your code. The token is sent only to Apify.</p>
+<p>The <code>YouTubeTranscriptApi</code> drop-in first asks YouTube directly from your machine, through the open-source <code>youtube-transcript-api</code> package and any proxy you configure. Only when YouTube refuses does it call the Actor on Apify. The packages contain no telemetry and send nothing to Stonebridge.</p>
+
+<h2>The Dify plugin</h2>
+<p>The Stonebridge YouTube plugin for Dify sends each tool's inputs (links, search queries and options) to the Apify API with the Apify token from your plugin credentials, and checks the token once with Apify's account endpoint when you save it. The plugin stores no inputs, results or credentials; Dify keeps the token in its credential store. Details: <a href="https://github.com/stonebridgeapi/dify-youtube-plugin/blob/main/PRIVACY.md">plugin privacy notes</a>.</p>
+
+<h2>This website</h2>
+<p>stonebridgeapi.com is a static site hosted on GitHub Pages. It sets no cookies and runs no analytics or tracking scripts. GitHub, as the host, may log visitor IP addresses for security, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. Pages load fonts from Google Fonts, so Google receives your IP address and browser details when you visit.</p>
+
+<h2>Third parties</h2>
+<p><strong>Apify</strong> runs the Actors, stores run data in your account and bills usage: <a href="https://apify.com/privacy-policy">Apify privacy policy</a>. <strong>YouTube</strong> receives the requests the Actors make on Apify to read public data; it does not receive your Apify token. Results can include the public names and handles of channels and commenters, as YouTube shows them.</p>
+
+<h2>Contact</h2>
+<p>Questions or deletion requests about anything Stonebridge holds: open an issue at <a href="https://github.com/stonebridgeapi/stonebridgeapi/issues">github.com/stonebridgeapi/stonebridgeapi</a>. Data in your Apify account is yours to manage and delete in the Apify Console.</p>
+</div>
+</div></section>
+</main>
+
+<footer><div class="w">
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a></nav>
+</div></footer>
+</body>
+</html>
