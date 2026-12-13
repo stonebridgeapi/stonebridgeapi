@@ -162,6 +162,12 @@ claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebr
 
 No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 
+As an agent skill (Claude Code, Codex, Cursor and other agents that read `SKILL.md`), so the agent knows which Actor to call and what it costs:
+
+```bash
+npx skills add stonebridgeapi/stonebridgeapi
+```
+
 ## No-code
 
 **n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api` (or `youtube-search-scraper`, `youtube-comments-scraper`, `youtube-video-details-scraper`, `youtube-channel-transcripts`).
