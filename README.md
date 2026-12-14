@@ -10,6 +10,7 @@
 | Claude, Cursor, VS Code (MCP) | nothing | `npx -y stonebridgeapi mcp`, see [MCP server](#use-as-an-mcp-server) |
 | Dify | nothing | the [Stonebridge YouTube plugin](https://marketplace.dify.ai/plugin/stonebridgeapi/stonebridge_youtube) on the Dify Marketplace |
 | n8n, Make, Zapier | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
+| RapidAPI | nothing | the [YouTube Transcript API listing](https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/youtube-transcript-api30), one key for transcripts, search, comments, video and channel details |
 
 ## Why your transcript code works locally and fails in production
 
@@ -184,6 +185,16 @@ npx skills add stonebridgeapi/stonebridgeapi
 **$2 per 1,000 transcripts**, billed through your Apify account. Videos without captions, private videos and invalid links are free. No subscription.
 
 **Free to start:** Apify's free plan includes $5 a month, which covers your first 2,500 transcripts every month.
+
+**On RapidAPI:** the same data as a plain REST API with your RapidAPI key, on [monthly plans](https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/youtube-transcript-api30/pricing): 100 requests a month free, 10,000 for $9.99, 50,000 for $29.99.
+
+```bash
+curl "https://youtube-transcript-api30.p.rapidapi.com/v1/transcript?video=dQw4w9WgXcQ&format=text" \
+  -H "x-rapidapi-key: $RAPIDAPI_KEY" \
+  -H "x-rapidapi-host: youtube-transcript-api30.p.rapidapi.com"
+```
+
+Endpoints: `/v1/transcript`, `/v1/transcripts` (POST, batches), `/v1/search`, `/v1/comments`, `/v1/video`, `/v1/channel`.
 
 ## FAQ
 

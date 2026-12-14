@@ -9,6 +9,7 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - REST: `POST https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items` with header `Authorization: Bearer <APIFY_TOKEN>` and body `{"videos": ["<url or id>"], "language": "en"}`.
 - MCP: `npx -y stonebridgeapi mcp` (tools: get_youtube_transcript, get_youtube_transcripts, search_youtube, get_youtube_comments, get_youtube_video_details, get_youtube_channel_details, get_youtube_channel_transcripts), or hosted: `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-scraper,stonebridgeapi/youtube-channel-transcripts`
 - Dify: install the Stonebridge YouTube plugin from the Dify Marketplace (https://marketplace.dify.ai/plugin/stonebridgeapi/stonebridge_youtube); tools for transcripts, search, comments, video details and channels, with your Apify token.
+- RapidAPI: the same data as a REST API with a RapidAPI key (https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/youtube-transcript-api30); `GET https://youtube-transcript-api30.p.rapidapi.com/v1/transcript?video=<url or id>` with headers `x-rapidapi-key` and `x-rapidapi-host: youtube-transcript-api30.p.rapidapi.com`. Also /v1/transcripts (POST), /v1/search, /v1/comments, /v1/video, /v1/channel. 100 requests a month free.
 - More data in the same packages: Python `search()`, `comments()`, `video_details()`, `channels()`, `channel_transcripts()`; JS `searchVideos()`, `getComments()`, `getVideoDetails()`, `getChannels()`, `getChannelTranscripts()`.
 - Auth: an Apify API token in the `APIFY_TOKEN` environment variable (free account: https://console.apify.com/settings/integrations).
 
@@ -18,6 +19,7 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - [Python package README](https://github.com/stonebridgeapi/stonebridgeapi/blob/main/python/README.md)
 - [JavaScript package README](https://github.com/stonebridgeapi/stonebridgeapi/blob/main/js/README.md)
 - [Apify Actor page](https://apify.com/stonebridgeapi/youtube-transcript-api)
+- [RapidAPI listing](https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/youtube-transcript-api30)
 
 ## Fixes
 
