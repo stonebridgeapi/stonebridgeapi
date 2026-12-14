@@ -66,6 +66,7 @@ One JSON object per video: `videoId`, `status` (`ok`, `no_transcript`, `invalid_
 | npm `youtube-transcript` | `npm install stonebridgeapi` | `import { YoutubeTranscript } from 'stonebridgeapi'` |
 | `yt-dlp --write-subs` / any language | nothing | one HTTP request, see [REST API](#rest-api) |
 | Claude, Cursor, VS Code (MCP) | nothing | `npx -y stonebridgeapi mcp`, see [MCP server](#use-as-an-mcp-server) |
+| Dify | nothing | the [Stonebridge YouTube plugin](https://marketplace.dify.ai/plugin/stonebridgeapi/stonebridge_youtube) on the Dify Marketplace |
 | n8n, Make, Zapier | nothing | the [Apify Actor](https://apify.com/stonebridgeapi/youtube-transcript-api) |
 
 ## Why your transcript code works locally and fails in production
@@ -231,6 +232,8 @@ npx skills add stonebridgeapi/stonebridgeapi
 ```
 
 ## No-code
+
+**Dify:** install [Stonebridge YouTube](https://marketplace.dify.ai/plugin/stonebridgeapi/stonebridge_youtube) from the Dify Marketplace and paste your Apify token. Five tools: transcripts, search, comments, video details, channels.
 
 **n8n / Make / Zapier:** use the Apify integration and pick `stonebridgeapi/youtube-transcript-api` (or `youtube-search-scraper`, `youtube-comments-scraper`, `youtube-video-details-scraper`, `youtube-channel-scraper`, `youtube-channel-transcripts`).
 
