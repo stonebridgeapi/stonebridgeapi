@@ -12,6 +12,7 @@ User phrasing → input fields, per Actor. Field names, defaults and limits are 
 | `maxVideosPerSource` | integer 1 to 20,000 | 100 (Transcript API), 20 (Channel Transcripts) | Videos taken from each channel or playlist link. Channels list newest first. |
 | `language` | string | empty (video's default transcript) | `"en"`, `"pt-BR"`, or a preference list `"de, en"`. |
 | `fallbackToDefault` | boolean | `true` | No requested language on the video: `true` returns the default transcript (charged, `requestedLanguageFound: false`); `false` returns `status: "no_transcript"` (free). |
+| `translateTo` | string | empty | Transcript API only. Target language, e.g. `"es"`. Uses the video's own captions in that language when they exist, otherwise machine translates with the same timings, at no extra cost. Adds `translationStatus` (`translated`, `not_needed`, `failed` = original returned), `originalText`, `originalLanguage`. |
 | `preferManualCaptions` | boolean | `true` | Human-made captions over auto-generated ones in the same language. |
 | `outputFormat` | `segments`, `srt`, `vtt`, `text`, `all` | `segments` | `text` is always included on `ok` rows; this picks what is added. |
 | `subtitleMaxChars` | integer 20 to 500 | 84 | Longest SRT/VTT cue. |

@@ -28,11 +28,23 @@ export interface TranscriptResult {
   srt?: string;
   vtt?: string;
   fetchMs?: number;
+  /** Only with translateTo. */
+  translateTo?: string;
+  translationStatus?: 'translated' | 'not_needed' | 'failed';
+  translationError?: string;
+  originalLanguage?: string;
+  originalText?: string;
 }
 
 export interface TranscriptOptions {
   /** "en", "pt-BR", or a preference list like ["de", "en"]. Empty = the video's default transcript. */
   language?: string | string[];
+  /**
+   * Language code to translate into, such as "es". Captions the video already has in that language are used;
+   * otherwise the transcript is machine translated with the same timings, at no extra cost. If that fails you get the
+   * original and translationStatus is "failed" (with fallbackToDefault: false it is an error instead).
+   */
+  translateTo?: string;
   /** When none of your languages exist: true = return the default transcript, false = status "no_transcript". Default true. */
   fallbackToDefault?: boolean;
   preferManualCaptions?: boolean;

@@ -19,6 +19,9 @@ const OK = {
 const NO_CAPS = { input: 'aaaaaaaaaaa', videoId: 'aaaaaaaaaaa', status: 'no_transcript' };
 const BAD = { input: 'https://example.com/x', videoId: null, status: 'invalid_input', error: 'bad' };
 const ITEMS = new Map([OK, NO_CAPS, BAD].map((it) => [it.videoId ?? it.input, it]));
+const TRANSLATED = { ...OK, videoId: 'ttttttttttt', language: 'es', text: 'hola', translationStatus: 'translated', originalLanguage: 'en' };
+const UNTRANSLATED = { ...OK, videoId: 'fffffffffff', translationStatus: 'failed', translationError: 'check the language code' };
+for (const it of [TRANSLATED, UNTRANSLATED]) ITEMS.set(it.videoId, it);
 const children = new Set();
 let lastRun = null;
 const RUN_ITEMS = {
@@ -197,6 +200,18 @@ test('tools/call get_youtube_transcript ok (text, timestamps, srt)', async () =>
 
   const srt = await s.request('tools/call', { name: 'get_youtube_transcript', arguments: { video: 'dQw4w9WgXcQ', format: 'srt' } });
   assert.match(srt.result.content[0].text, /00:00:18,000 --> 00:00:22,500/);
+  await s.close();
+});
+
+test('translate_to is passed on and the answer says what happened', async () => {
+  const { s } = await initialized();
+  calls.length = 0;
+  const ask = async (video, translate_to) => (await s.request('tools/call', { name: 'get_youtube_transcript', arguments: { video, translate_to } })).result;
+  const ok = await ask('ttttttttttt', 'es');
+  assert.equal(calls[0].body.translateTo, 'es');
+  assert.match(ok.content[0].text, /Language: es\nTranslation: machine translated from en[\s\S]*hola/);
+  assert.match((await ask('fffffffffff', 'qq')).content[0].text, /Translation: FAILED, this is the original transcript \(check the language code\)/);
+  assert.equal((await ask('ttttttttttt', 5)).isError, true);
   await s.close();
 });
 

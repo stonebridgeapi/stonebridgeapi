@@ -3,7 +3,7 @@
 // No dependencies. The youtube-transcript drop-in asks YouTube directly first and only uses
 // Stonebridge when YouTube refuses. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;
@@ -143,16 +143,16 @@ function matchResults(items, videos) {
  * Fetch many transcripts in one call. Never throws for a single bad video:
  * check `status` on each result ("ok", "no_transcript", "invalid_input", "error").
  * @param {string[]} videos URLs or 11-character video IDs
- * @param {object} [options] { language: "en" | ["de","en"], fallbackToDefault, preferManualCaptions,
+ * @param {object} [options] { language: "en" | ["de","en"], translateTo: "es", fallbackToDefault, preferManualCaptions,
  *   outputFormat: "segments"|"srt"|"vtt"|"text"|"all", includeMetadata, includeChapters, token, fetch }
  */
 export async function getTranscripts(videos, options = {}) {
   const list = (videos ?? []).filter(Boolean).map(String);
   if (!list.length) return [];
-  const { language, fallbackToDefault = true, preferManualCaptions = true, outputFormat = 'segments',
+  const { language, translateTo, fallbackToDefault = true, preferManualCaptions = true, outputFormat = 'segments',
     includeMetadata = true, includeChapters = true, ...rest } = options;
   const items = await runActor(list, {
-    ...rest, language: languageParam(language), fallbackToDefault, preferManualCaptions,
+    ...rest, language: languageParam(language), translateTo: translateTo || undefined, fallbackToDefault, preferManualCaptions,
     outputFormat, includeMetadata, includeChapters,
   });
   return matchResults(items, list);

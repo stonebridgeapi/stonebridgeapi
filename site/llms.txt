@@ -28,7 +28,7 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - [Fix youtube_transcript_api IpBlocked](https://stonebridgeapi.com/fix/ipblocked/): Drop-in Python import replacement when YouTube blocks server IPs with IpBlocked.
 - [Fix youtube-transcript too many requests](https://stonebridgeapi.com/fix/youtube-transcript-too-many-requests/): Drop-in npm import replacement for the captcha and too-many-requests error.
 - [Fix yt-dlp "Sign in to confirm you're not a bot"](https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/): Fetch SRT, VTT and plain text subtitles without YouTube cookies or login.
-- [Fix yt-dlp HTTP Error 429 on subtitles](https://stonebridgeapi.com/fix/yt-dlp-http-error-429/): Why yt-dlp returns 429 on auto-translated subtitles even on the first request, the --sub-langs ".*-orig" command that still works, and what to do on servers. Tested December 2026.
+- [Fix yt-dlp HTTP Error 429 on subtitles](https://stonebridgeapi.com/fix/yt-dlp-http-error-429/): Why yt-dlp returns 429 on auto-translated subtitles even on the first request, the --sub-langs ".*-orig" command that still works, how to get translated subtitles anyway (stonebridgeapi --translate), and what to do on servers. Tested December 2026.
 - [Deploy YouTube transcripts on cloud hosts](https://stonebridgeapi.com/deploy/): Where to set APIFY_TOKEN on AWS Lambda, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab.
 
 ## More YouTube data (same Apify token)

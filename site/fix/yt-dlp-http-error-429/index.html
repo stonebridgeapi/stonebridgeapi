@@ -92,6 +92,14 @@
     },
     {
       "@type": "Question",
+      "name": "How do I get YouTube subtitles in another language if yt-dlp returns 429?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Get the original captions and translate them. With stonebridgeapi it is one command: --translate ja --format srt. The timings stay the same."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Why does yt-dlp say \"Sign in to confirm you're not a bot\" on my server?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -146,7 +154,7 @@
 
 <section class="band"><div class="w"><article class="art">
 <div class="err-box"><div class="err-bar"><span class="err-label"><i></i>The error</span><span class="err-src">yt-dlp</span></div><pre class="err-pre">ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests</pre></div>
-<div class="short"><p><strong>Quick fix:</strong> ask for the original track instead of a translated one.</p></div>
+<div class="short"><p><strong>Quick fix:</strong> ask for the original track instead of a translated one. Need another language? <a href="#translated">Translate the original</a>.</p></div>
 <div class="code"><div class="cardbar"><span class="cardbar-title">Original-language captions only</span><button class="copy" type="button" data-copy-from="#c-fix">Copy</button></div><pre id="c-fix">yt-dlp --skip-download --write-auto-subs --sub-langs ".*-orig" "https://www.youtube.com/watch?v=VIDEO_ID"</pre></div>
 <p>If you see "Sign in to confirm you're not a bot" instead, that's a different problem. <a href="#server">Skip to the server section</a>.</p>
 
@@ -163,7 +171,14 @@ yt-dlp --list-subs "https://www.youtube.com/watch?v=VIDEO_ID"</pre></div>
 <li>Add <code>-i</code> if you still want the video when the subtitles fail.</li>
 <li>For playlists and batches, add <code>-t sleep</code>.</li>
 </ul>
-<p>If you need another language, download the original captions and translate the text yourself.</p>
+
+<h2 id="translated">If you need them in another language</h2>
+<p>Get the original captions and translate those. Our command-line tool does both and keeps the timings:</p>
+<div class="code"><div class="cardbar"><span class="cardbar-title">Japanese subtitles as SRT</span><button class="copy" type="button" data-copy-from="#c-tr">Copy</button></div><pre id="c-tr">pip install stonebridgeapi
+export APIFY_TOKEN=apify_api_...   <span class="cm"># free: console.apify.com/settings/integrations</span>
+
+stonebridgeapi "https://www.youtube.com/watch?v=VIDEO_ID" --translate ja --format srt &gt; video.ja.srt</pre></div>
+<p>If the video already has Japanese captions, you get those. Otherwise it's machine translation, so names and technical words can come out wrong. Read it through before you publish it. Translating costs nothing extra: the first 2,500 videos a month are free, then it's $2 per 1,000.</p>
 
 <h2 id="server">On a server, you don't even get to the subtitles</h2>
 <p>The same day, we ran yt-dlp on a GitHub Actions runner (Microsoft's network, US), with curl_cffi and Deno installed. Ten well-known videos. Nine of them stopped here, before any subtitle request:</p>
@@ -187,7 +202,7 @@ stonebridgeapi "https://www.youtube.com/watch?v=VIDEO_ID" --lang en --format srt
 <p>Here are both on that same runner, with the same ten videos:</p>
 <div class="tbl"><table><thead><tr><th>Video</th><th>yt-dlp</th><th>Stonebridge</th></tr></thead><tbody><tr><td>What the heck is the event loop anyway?</td><td>bot check</td><td>en, 3.1 s</td></tr><tr><td>Never Gonna Give You Up</td><td>worked</td><td>en, 2.6 s</td></tr><tr><td>Me at the zoo</td><td>bot check</td><td>en, 2.1 s</td></tr><tr><td>Gangnam Style</td><td>bot check</td><td>ko, 2.3 s</td></tr><tr><td>Despacito</td><td>bot check</td><td>es, 1.9 s</td></tr><tr><td>Inside the Mind of a Master Procrastinator</td><td>bot check</td><td>en, 2.4 s</td></tr><tr><td>Steve Jobs' 2005 Stanford address</td><td>bot check</td><td>en, 2.1 s</td></tr><tr><td>Learn Python, 4h 26m course</td><td>bot check</td><td>en, 3.2 s</td></tr><tr><td>But what is a neural network?</td><td>bot check</td><td>en, 2.4 s</td></tr><tr><td>Do schools kill creativity?</td><td>bot check</td><td>en, 2.2 s</td></tr></tbody></table></div>
 <p>We asked for English. Stonebridge found no English track on two of them, so those came back in Korean and Spanish. Add <code>--strict</code> if you'd rather get an error than another language.</p>
-<p>Stonebridge doesn't download video files, and it can't get YouTube's machine-translated tracks either.</p>
+<p>Stonebridge doesn't download video files.</p>
 </article></div></section>
 
 <section class="band toned"><div class="w">
@@ -211,6 +226,7 @@ stonebridgeapi "https://www.youtube.com/watch?v=VIDEO_ID" --lang en --format srt
 <div class="faq">
 <div><h3>Why does yt-dlp return HTTP Error 429 on subtitles on the first request?</h3><p>Because it is asking for an auto-translated caption track. YouTube refuses those with a 429 on any connection, however few requests you send. Manual subtitles and the original-language automatic captions still download.</p></div>
 <div><h3>How do I download only the original auto-generated captions with yt-dlp?</h3><p>Use --sub-langs ".*-orig" together with --write-auto-subs and --skip-download. It picks the video's own language, whatever that is.</p></div>
+<div><h3>How do I get YouTube subtitles in another language if yt-dlp returns 429?</h3><p>Get the original captions and translate them. With stonebridgeapi it is one command: --translate ja --format srt. The timings stay the same.</p></div>
 <div><h3>Why does yt-dlp say "Sign in to confirm you're not a bot" on my server?</h3><p>YouTube doesn't trust the server's IP address. The same command usually works from a home connection. On a server you need cookies, a residential proxy, or a service that fetches the subtitles for you.</p></div>
 <div><h3>Does Stonebridge download video files?</h3><p>No. Stonebridge fetches transcripts and subtitles only, as plain text, timed segments, SRT or VTT. Use yt-dlp for the video file.</p></div>
 </div>

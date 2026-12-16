@@ -45,6 +45,15 @@ test('getTranscripts keeps input order and sends options', async () => {
   assert.equal(c.auth, 'Bearer t');
 });
 
+test('translateTo is sent only when set', async () => {
+  const fetch = fakeFetch([{ ...OK, translateTo: 'es', translationStatus: 'translated', originalLanguage: 'de-DE' }]);
+  const t = await sb.getTranscript(OK.input, { translateTo: 'es', token: 't', fetch });
+  assert.equal(fetch.calls[0].body.translateTo, 'es');
+  assert.equal(t.translationStatus, 'translated');
+  await sb.getTranscript(OK.input, { token: 't', fetch });
+  assert.ok(!('translateTo' in fetch.calls[1].body));
+});
+
 test('batches of 100', async () => {
   const items = Array.from({ length: 250 }, (_, i) => ({ ...OK, input: `v${String(i).padStart(10, '0')}`, videoId: `v${String(i).padStart(10, '0')}` }));
   const fetch = fakeFetch(items);

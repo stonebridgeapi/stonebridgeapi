@@ -39,7 +39,7 @@ yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Er
 
 The usual workarounds are rotating residential proxies (billed per GB, and still blocked part of the time) or YouTube cookies (YouTube can ban the account). The official YouTube Data API v3 only lets you download captions for videos you own.
 
-Stonebridge reads transcripts the way the "Show transcript" button on youtube.com does: one small request per video, no watch page, no player API, no login. It runs on Stonebridge's infrastructure and you call it over HTTPS.
+Stonebridge fetches the transcript on its own infrastructure and you call it over HTTPS. No YouTube login, no cookies, no proxies to set up.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -126,7 +126,7 @@ Response (one object per video):
 }]
 ```
 
-Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
+Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `translateTo` (`"es"`: translated text and subtitles, no extra cost), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
 
 ## Use as an MCP server
 
@@ -134,7 +134,7 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 
 | Tool | What it does |
 |---|---|
-| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps, free translation with `translate_to` |
 | `get_youtube_transcripts` | Up to 50 transcripts per call |
 | `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
 | `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |
@@ -205,6 +205,8 @@ Endpoints: `/v1/transcript`, `/v1/transcripts` (POST, batches), `/v1/search`, `/
 **Which languages?** Any language the video has. Ask for a preference list (`["de", "en"]`); regional variants such as `en-US` and `pt-BR` are matched for you.
 
 **Is there a length limit?** No. Full podcasts, lectures and multi-hour livestream replays come back whole, at the same price.
+
+**Translated subtitles?** Yes, at no extra cost: `stonebridgeapi VIDEO_URL --translate ja --format srt`. Captions the video already has in that language are used first; otherwise it is machine translation with the original timings.
 
 **Chapters and subtitles?** Chapters with start times are included; SRT and WebVTT files are generated with readable line lengths.
 

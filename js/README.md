@@ -41,7 +41,7 @@ Sign in to confirm you're not a bot
 HTTP Error 429: Too Many Requests
 ```
 
-YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login, no Google API key.
+YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which is built to run from servers. No proxies, no cookies, no YouTube login, no Google API key.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -80,6 +80,16 @@ for (const r of results) {
 ```
 
 Subtitle files: `getTranscript(id, { outputFormat: 'srt' })` returns `t.srt` (also `'vtt'` or `'all'`).
+
+Translate into any of 100+ languages, at no extra cost:
+
+```js
+const t = await getTranscript('dQw4w9WgXcQ', { translateTo: 'es', outputFormat: 'srt' });
+console.log(t.srt);                                  // Spanish subtitles with the original timings
+console.log(t.translationStatus, t.originalLanguage, t.originalText);
+```
+
+Captions the video already has in that language are used first (`translationStatus` is `not_needed`); otherwise the transcript is machine translated. If a translation fails you get the original transcript and `translationStatus` is `failed`.
 
 ### Next.js route handler
 
@@ -151,7 +161,7 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 
 | Tool | What it does |
 |---|---|
-| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps, free translation with `translate_to` |
 | `get_youtube_transcripts` | Up to 50 transcripts per call |
 | `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
 | `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |

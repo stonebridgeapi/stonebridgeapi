@@ -44,7 +44,7 @@ from ._errors import (
     YouTubeTranscriptApiException,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "get_transcript", "get_transcripts", "Transcript", "Segment", "Chapter",
@@ -109,6 +109,10 @@ class Transcript:
     requested_language_found: Optional[bool] = None
     error: Optional[str] = None
     input: Optional[str] = None
+    translation_status: Optional[str] = None  # "translated", "not_needed" or "failed"; None = not asked for
+    translation_error: Optional[str] = None
+    original_language: Optional[str] = None
+    original_text: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict, repr=False)
 
     @property
@@ -133,6 +137,10 @@ class Transcript:
             requested_language_found=item.get("requestedLanguageFound"),
             error=item.get("error"),
             input=item.get("input"),
+            translation_status=item.get("translationStatus"),
+            translation_error=item.get("translationError"),
+            original_language=item.get("originalLanguage"),
+            original_text=item.get("originalText"),
             raw=item,
         )
 
@@ -170,6 +178,7 @@ def get_transcripts(
     videos: Iterable[str],
     language: Union[str, Sequence[str], None] = None,
     *,
+    translate_to: Optional[str] = None,
     fallback_to_default: bool = True,
     prefer_manual_captions: bool = True,
     output_format: str = "segments",
@@ -182,6 +191,10 @@ def get_transcripts(
     check `t.ok` / `t.status` ("ok", "no_transcript", "invalid_input", "error") on each result.
 
     language: "en", "pt-BR", or a preference list like ["de", "en"]. None = the video's default.
+    translate_to: a language code such as "es". Captions the video already has in that language are used;
+    otherwise the transcript is machine translated, with the same timings, at no extra cost. If the
+    translation fails you get the original and translation_status is "failed" (with
+    fallback_to_default=False it is an error instead).
     output_format: "segments", "srt", "vtt", "text" or "all".
     """
     videos = [v for v in videos if v]
@@ -191,6 +204,7 @@ def get_transcripts(
     items = client.run(
         videos,
         language=_languages_param(language),
+        translateTo=translate_to or None,
         fallbackToDefault=fallback_to_default,
         preferManualCaptions=prefer_manual_captions,
         outputFormat=output_format,

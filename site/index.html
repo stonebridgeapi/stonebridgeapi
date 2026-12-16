@@ -23,7 +23,8 @@
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Why does youtube-transcript-api raise RequestBlocked on AWS, Vercel or Render?","acceptedAnswer":{"@type":"Answer","text":"YouTube blocks most cloud provider IP addresses from the watch page and player API that youtube-transcript-api reads. Replace the import with 'from stonebridgeapi import YouTubeTranscriptApi' and the same code works from any server, without proxies or cookies."}},
 {"@type":"Question","name":"Do I need residential proxies to get YouTube transcripts from a server?","acceptedAnswer":{"@type":"Answer","text":"No. With Stonebridge API your server only makes an HTTPS call to api.apify.com. No proxies, cookies or YouTube login."}},
-{"@type":"Question","name":"Does Stonebridge API put my Google account at risk?","acceptedAnswer":{"@type":"Answer","text":"No. There is no login and no cookies. It reads the same public captions that YouTube's Show transcript button shows."}},
+{"@type":"Question","name":"Can it translate YouTube subtitles into another language?","acceptedAnswer":{"@type":"Answer","text":"Yes, at no extra cost. Set translateTo to a language code such as es or ja and you get the text, SRT or VTT in that language with the original timings. Captions the video already has in that language are used first; otherwise it is machine translation."}},
+{"@type":"Question","name":"Does Stonebridge API put my Google account at risk?","acceptedAnswer":{"@type":"Answer","text":"No. There is no login and no cookies. It only reads captions that are already public on the video."}},
 {"@type":"Question","name":"How much does Stonebridge API cost?","acceptedAnswer":{"@type":"Answer","text":"$2 per 1,000 transcripts returned, billed through your Apify account. Videos without captions, private videos and invalid links are free."}}
 ]}
 </script>
@@ -1958,7 +1959,8 @@ claude mcp add youtube-transcript \
 <h2>Questions</h2>
 <div class="faq">
 <div><h3>Is there a length limit?</h3><p>No. Full podcasts, lectures and multi-hour livestream replays come back whole, at the same price.</p></div>
-<div><h3>Does this put my Google account at risk?</h3><p>No. No login, no cookies, nothing of yours involved. It reads the same public captions YouTube’s own “Show transcript” button shows.</p></div>
+<div><h3>Can it translate subtitles into another language?</h3><p>Yes, at no extra cost. Set <code>translateTo</code> to a language code such as es or ja and you get the text, SRT or VTT in that language with the original timings. Captions the video already has in that language are used first; otherwise it is machine translation.</p></div>
+<div><h3>Does this put my Google account at risk?</h3><p>No. No login, no cookies, nothing of yours involved. It only reads captions that are already public on the video.</p></div>
 <div><h3>Why do I need an Apify account?</h3><p>Apify handles the API token, billing and uptime. Signing up takes a minute, and your card stays with a platform thousands of developers already use.</p></div>
 <div><h3>Auto-generated captions?</h3><p>Yes. Each result says whether captions are human-made or automatic.</p></div>
 <div><h3>Which languages?</h3><p>Any language the video has. Give a preference list and regional tracks like <code>pt-BR</code> are matched for you.</p></div>

@@ -118,6 +118,26 @@ def test_cli_json(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)[0]["video_id"] == "dQw4w9WgXcQ"
 
 
+def test_translate_to():
+    es = dict(OK_DE, input="dQw4w9WgXcQ", language="es", text="hola", translateTo="es", translationStatus="translated",
+              originalLanguage="de-DE", originalText="Uns beiden")
+    fake = FakeClient([es])
+    t = sb.get_transcript("dQw4w9WgXcQ", translate_to="es", client=fake)
+    assert fake.calls[0][1]["translateTo"] == "es"
+    assert (t.translation_status, t.original_language, t.original_text, t.language) == ("translated", "de-DE", "Uns beiden", "es")
+    sb.get_transcript("dQw4w9WgXcQ", client=fake)
+    assert "translateTo" not in fake.calls[1][1]
+
+
+def test_cli_translate(monkeypatch, capsys):
+    item = dict(OK_DE, input="dQw4w9WgXcQ", translationStatus="failed", translationError="check the language code")
+    fake = FakeClient([item])
+    monkeypatch.setattr(sb, "Client", lambda token=None: fake)
+    assert cli_main(["dQw4w9WgXcQ", "--translate", "qq"]) == 0
+    got = capsys.readouterr()
+    assert fake.calls[0][1]["translateTo"] == "qq" and "Uns beiden" in got.out and "not translated" in got.err
+
+
 # ---- more YouTube data: async run + poll + dataset pages ---------------------
 
 class RunClient(Client):

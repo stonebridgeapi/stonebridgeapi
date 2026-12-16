@@ -51,7 +51,7 @@ ERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you're not a bot. Use --cookies
 yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests
 ```
 
-YouTube blocks the watch page and player API for most datacenter IP addresses. Your code works on your laptop, then fails in production. `stonebridgeapi` sends the request through the Stonebridge transcript API instead, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login and no Google API key.
+YouTube blocks the watch page and player API for most datacenter IP addresses. Your code works on your laptop, then fails in production. `stonebridgeapi` sends the request through the Stonebridge transcript API instead, which is built to run from servers. No proxies, no cookies, no YouTube login and no Google API key.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -100,6 +100,16 @@ Subtitle files:
 t = get_transcript("dQw4w9WgXcQ", output_format="srt")   # or "vtt", or "all"
 open("video.srt", "w", encoding="utf-8").write(t.srt)
 ```
+
+Translate into any of 100+ languages, at no extra cost:
+
+```python
+t = get_transcript("https://www.youtube.com/watch?v=dQw4w9WgXcQ", translate_to="es", output_format="srt")
+print(t.srt)                                   # Spanish subtitles with the original timings
+print(t.translation_status, t.original_language, t.original_text)
+```
+
+Captions the video already has in that language are used first (`translation_status` is `not_needed`); otherwise the transcript is machine translated. If a translation fails you get the original transcript and `translation_status` is `failed`.
 
 Accepted inputs: 11-character video IDs, `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/` and `m.youtube.com` links.
 

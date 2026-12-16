@@ -148,11 +148,11 @@ Comment rows have no status field. Failures are separate free rows with `error`:
 | `Sign in to confirm you're not a bot`, `HTTP Error 429: Too Many Requests` | `yt-dlp` |
 | "YouTube is receiving too many requests from this IP and now requires solving a captcha" | npm `youtube-transcript` |
 
-Cause: YouTube refuses most datacenter IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io) on the watch page and player API these libraries use. The transcript Actor reads the transcript panel instead, the same request the "Show transcript" button makes, and runs on Apify, so the user's server only talks to `api.apify.com`.
+Cause: YouTube refuses most datacenter IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io) on the watch page and player API these libraries use. The transcript Actor runs on Apify, so the user's server only talks to `api.apify.com`.
 
 Fixes, in order of how little code changes:
 
-1. Python: `pip install stonebridgeapi`, replace `from youtube_transcript_api import YouTubeTranscriptApi` with `from stonebridgeapi import YouTubeTranscriptApi`. `fetch()`, `to_raw_data()` and the error classes keep working; `list()` and `translate()` do not exist.
+1. Python: `pip install stonebridgeapi`, replace `from youtube_transcript_api import YouTubeTranscriptApi` with `from stonebridgeapi import YouTubeTranscriptApi`. `fetch()`, `to_raw_data()` and the error classes keep working; `list()` and `translate()` do not exist (to translate, use `get_transcript(video, translate_to="es")`).
 2. JavaScript: `npm i stonebridgeapi`, replace `import { YoutubeTranscript } from 'youtube-transcript'` with `import { YoutubeTranscript } from 'stonebridgeapi'`. Same `[{ text, duration, offset, lang }]` output in milliseconds.
 3. Any language: `POST https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items` with header `Authorization: Bearer <APIFY_TOKEN>` and body `{"videos": ["<id>"]}`, or the official `apify-client` package calling `stonebridgeapi/youtube-transcript-api`.
 

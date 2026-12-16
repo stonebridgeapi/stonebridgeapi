@@ -100,7 +100,7 @@ yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Er
 
 The usual workarounds are rotating residential proxies (billed per GB, and still blocked part of the time) or YouTube cookies (YouTube can ban the account). The official YouTube Data API v3 only lets you download captions for videos you own.
 
-Stonebridge reads transcripts the way the "Show transcript" button on youtube.com does: one small request per video, no watch page, no player API, no login. It runs on Stonebridge's infrastructure and you call it over HTTPS.
+Stonebridge fetches the transcript on its own infrastructure and you call it over HTTPS. No YouTube login, no cookies, no proxies to set up.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -187,7 +187,7 @@ Response (one object per video):
 }]
 ```
 
-Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
+Input options: `videos` (URLs or IDs), `language` (`"en"`, `"pt-BR"` or `"de, en"`), `translateTo` (`"es"`: translated text and subtitles, no extra cost), `fallbackToDefault`, `preferManualCaptions`, `outputFormat` (`segments`, `srt`, `vtt`, `text`, `all`), `includeMetadata`, `includeChapters`.
 
 ## Use as an MCP server
 
@@ -195,7 +195,7 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 
 | Tool | What it does |
 |---|---|
-| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps, free translation with `translate_to` |
 | `get_youtube_transcripts` | Up to 50 transcripts per call |
 | `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
 | `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |
@@ -267,6 +267,8 @@ Endpoints: `/v1/transcript`, `/v1/transcripts` (POST, batches), `/v1/search`, `/
 
 **Is there a length limit?** No. Full podcasts, lectures and multi-hour livestream replays come back whole, at the same price.
 
+**Translated subtitles?** Yes, at no extra cost: `stonebridgeapi VIDEO_URL --translate ja --format srt`. Captions the video already has in that language are used first; otherwise it is machine translation with the original timings.
+
 **Chapters and subtitles?** Chapters with start times are included; SRT and WebVTT files are generated with readable line lengths.
 
 ---
@@ -329,7 +331,7 @@ ERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you're not a bot. Use --cookies
 yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests
 ```
 
-YouTube blocks the watch page and player API for most datacenter IP addresses. Your code works on your laptop, then fails in production. `stonebridgeapi` sends the request through the Stonebridge transcript API instead, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login and no Google API key.
+YouTube blocks the watch page and player API for most datacenter IP addresses. Your code works on your laptop, then fails in production. `stonebridgeapi` sends the request through the Stonebridge transcript API instead, which is built to run from servers. No proxies, no cookies, no YouTube login and no Google API key.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -378,6 +380,16 @@ Subtitle files:
 t = get_transcript("dQw4w9WgXcQ", output_format="srt")   # or "vtt", or "all"
 open("video.srt", "w", encoding="utf-8").write(t.srt)
 ```
+
+Translate into any of 100+ languages, at no extra cost:
+
+```python
+t = get_transcript("https://www.youtube.com/watch?v=dQw4w9WgXcQ", translate_to="es", output_format="srt")
+print(t.srt)                                   # Spanish subtitles with the original timings
+print(t.translation_status, t.original_language, t.original_text)
+```
+
+Captions the video already has in that language are used first (`translation_status` is `not_needed`); otherwise the transcript is machine translated. If a translation fails you get the original transcript and `translation_status` is `failed`.
 
 Accepted inputs: 11-character video IDs, `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/` and `m.youtube.com` links.
 
@@ -513,7 +525,7 @@ Sign in to confirm you're not a bot
 HTTP Error 429: Too Many Requests
 ```
 
-YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which reads transcripts the same way the "Show transcript" button on youtube.com does. No proxies, no cookies, no YouTube login, no Google API key.
+YouTube blocks most datacenter IP addresses, including the ones Vercel and AWS run on. `stonebridgeapi` sends the request through the Stonebridge transcript API, which is built to run from servers. No proxies, no cookies, no YouTube login, no Google API key.
 
 Works from AWS, Google Cloud, Azure, Vercel, Render and any other host. **Same code, same output, no proxies, no cookies, no banned accounts.** Lookups that fail cost nothing.
 
@@ -552,6 +564,16 @@ for (const r of results) {
 ```
 
 Subtitle files: `getTranscript(id, { outputFormat: 'srt' })` returns `t.srt` (also `'vtt'` or `'all'`).
+
+Translate into any of 100+ languages, at no extra cost:
+
+```js
+const t = await getTranscript('dQw4w9WgXcQ', { translateTo: 'es', outputFormat: 'srt' });
+console.log(t.srt);                                  // Spanish subtitles with the original timings
+console.log(t.translationStatus, t.originalLanguage, t.originalText);
+```
+
+Captions the video already has in that language are used first (`translationStatus` is `not_needed`); otherwise the transcript is machine translated. If a translation fails you get the original transcript and `translationStatus` is `failed`.
 
 ### Next.js route handler
 
@@ -623,7 +645,7 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 
 | Tool | What it does |
 |---|---|
-| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps |
+| `get_youtube_transcript` | One video's transcript, any language, text / segments / SRT / VTT, optional timestamps, free translation with `translate_to` |
 | `get_youtube_transcripts` | Up to 50 transcripts per call |
 | `search_youtube` | Search YouTube with date, length and sort filters, optionally with each video's transcript |
 | `get_youtube_comments` | Comments and replies, top or newest, with likes, pins and hearts |

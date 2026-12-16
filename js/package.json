@@ -1,6 +1,6 @@
 {
   "name": "stonebridgeapi",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "mcpName": "io.github.stonebridgeapi/youtube-transcript",
   "description": "YouTube transcripts, search, comments, video and channel details that work from Vercel, AWS Lambda, Cloud Run, Render and Railway. Drop-in for the youtube-transcript package. Includes an MCP server.",
   "keywords": [
@@ -9,6 +9,7 @@
     "transcript",
     "captions",
     "subtitles",
+    "translate-subtitles",
     "srt",
     "vtt",
     "vercel",
