@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fix yt-dlp "Unable to download video subtitles: HTTP Error 429"</title>
-<meta name="description" content="Fix yt-dlp Unable to download video subtitles: HTTP Error 429: Too Many Requests. Fetch YouTube VTT, SRT and text without proxies or cookies.">
+<title>yt-dlp "HTTP Error 429" on subtitles: what still works (December 2026)</title>
+<meta name="description" content="Why yt-dlp returns HTTP Error 429 on YouTube subtitles, even on the first request, and the commands that still work. Tested December 2026 with yt-dlp 2026.12.12.">
 <link rel="canonical" href="https://stonebridgeapi.com/fix/yt-dlp-http-error-429/">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
-<meta property="og:title" content="Fix yt-dlp &quot;Unable to download video subtitles: HTTP Error 429&quot;">
-<meta property="og:description" content="Fix yt-dlp Unable to download video subtitles: HTTP Error 429: Too Many Requests. Fetch YouTube VTT, SRT and text without proxies or cookies.">
+<meta property="og:title" content="yt-dlp &quot;HTTP Error 429&quot; on subtitles: what still works (December 2026)">
+<meta property="og:description" content="Why yt-dlp returns HTTP Error 429 on YouTube subtitles, even on the first request, and the commands that still work. Tested December 2026 with yt-dlp 2026.12.12.">
 <meta property="og:url" content="https://stonebridgeapi.com/fix/yt-dlp-http-error-429/">
 <meta property="og:type" content="article">
+<meta property="og:image" content="https://stonebridgeapi.com/img/blog/ytdlp-429-cover.png">
+<meta property="og:image:width" content="2000">
+<meta property="og:image:height" content="840">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,8 +24,11 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "Fix yt-dlp Unable to download video subtitles HTTP Error 429",
-  "description": "Fix yt-dlp Unable to download video subtitles: HTTP Error 429: Too Many Requests. Fetch YouTube VTT, SRT and text without proxies or cookies.",
+  "headline": "yt-dlp HTTP Error 429 on YouTube subtitles: what still works (December 2026)",
+  "image": "https://stonebridgeapi.com/img/blog/ytdlp-429-cover.png",
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-16",
+  "description": "Why yt-dlp returns HTTP Error 429 on YouTube subtitles, even on the first request, and the commands that still work. Tested December 2026 with yt-dlp 2026.12.12.",
   "url": "https://stonebridgeapi.com/fix/yt-dlp-http-error-429/",
   "author": {
     "@type": "Organization",
@@ -69,39 +76,55 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Why does yt-dlp fail with HTTP Error 429 when downloading video subtitles?",
+      "name": "Why does yt-dlp return HTTP Error 429 on subtitles on the first request?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "HTTP Error 429 on subtitles is common in yt-dlp when it requests auto-translated caption tracks, and when YouTube rate-limits requests from cloud-provider IP ranges or IPs that made too many requests."
+        "text": "Because it is asking for an auto-translated caption track. YouTube refuses those with a 429 on any connection, however few requests you send. Manual subtitles and the original-language automatic captions still download."
       }
     },
     {
       "@type": "Question",
-      "name": "Does Stonebridge API download video files or only transcripts and subtitles?",
+      "name": "How do I download only the original auto-generated captions with yt-dlp?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Stonebridge API fetches transcripts and subtitles only: plain text, timed segments, SRT, VTT, title, channel and chapters. It does not download video files."
+        "text": "Use --sub-langs \".*-orig\" together with --write-auto-subs and --skip-download. It picks the video's own language, whatever that is."
       }
     },
     {
       "@type": "Question",
-      "name": "How does language selection work in Stonebridge API?",
+      "name": "Why does yt-dlp say \"Sign in to confirm you're not a bot\" on my server?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Pass a language preference list such as [\"de\", \"en\"]. Regional tracks like pt-BR are matched automatically, and each response includes language and isAutoGenerated."
+        "text": "YouTube doesn't trust the server's IP address. The same command usually works from a home connection. On a server you need cookies, a residential proxy, or a service that fetches the subtitles for you."
       }
     },
     {
       "@type": "Question",
-      "name": "What does Stonebridge API return if a video has no captions?",
+      "name": "Does Stonebridge download video files?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Each response returns a clear status: ok, no_transcript, invalid_input or error. Lookups that fail because there are no captions, the video is private or the link is bad cost nothing."
+        "text": "No. Stonebridge fetches transcripts and subtitles only, as plain text, timed segments, SRT or VTT. Use yt-dlp for the video file."
       }
     }
   ]
 }
 </script>
+<style>
+.art{max-width:760px;display:flex;flex-direction:column;gap:16px;color:var(--ink2);font-size:16.5px;line-height:1.68}
+.art h2{color:var(--ink);margin:34px 0 0;font-size:clamp(25px,2.5vw,32px);max-width:none}
+.art strong{color:var(--ink);font-weight:600}
+.art ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:9px}
+.art li::marker{color:var(--accent)}
+.art .code{margin:4px 0}
+.art .code pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.art .tbl{overflow-x:auto}
+.art table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45}
+.art th,.art td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.art th{color:var(--ink);font-weight:600;border-bottom-color:var(--rule-strong)}
+.art td:not(:first-child),.art th:not(:first-child){white-space:nowrap}
+.short{border-left:2.5px solid var(--accent);padding:2px 0 2px 18px}
+.byline{margin-top:12px;font-size:13.5px;color:var(--ink3)}
+</style>
 </head>
 <body>
 <header class="top"><div class="w">
@@ -116,69 +139,58 @@
 <main>
 <section class="doc-hero"><div class="w">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/fix/">Fixes</a><span class="sep">/</span><span aria-current="page">yt-dlp HTTP Error 429</span></nav>
-<h1>Fix <code>yt-dlp</code> <span class="deckline">HTTP Error 429</span>: Too Many Requests on subtitles</h1>
-<p class="doc-lead"><code>yt-dlp</code> hits <code>HTTP Error 429</code> on subtitles when requesting auto-translated caption tracks or calling YouTube from rate-limited and cloud IPs. Replace the subtitle download step with <code>stonebridgeapi</code> to fetch VTT, SRT or plain text directly.</p>
-
-<div class="fix-grid">
-<div class="fix-diag">
-<div class="err-box">
-<div class="err-bar"><span class="err-label"><i></i>The error</span><span class="err-src">yt-dlp</span></div>
-<pre class="err-pre">yt_dlp.utils.DownloadError: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests</pre>
-</div>
-
-<div class="setup-stack">
-<div class="cmd-bar"><code id="cmd-install">pip install stonebridgeapi</code><button class="copy" type="button" data-copy-from="#cmd-install">Copy</button></div>
-<div class="cmd-bar"><code id="cmd-env">export APIFY_TOKEN=apify_api_...</code><button class="copy" type="button" data-copy-from="#cmd-env">Copy</button></div>
-</div>
-
-<div class="cta-row">
-<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
-<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
-</div>
-<p class="price-line"><strong>Your first 2,500 transcripts every month are free</strong> on Apify’s free plan. After that, $2 per 1,000. Failed lookups are never charged.</p>
-</div>
-
-<div class="fix-code">
-<div class="card">
-<div class="cardbar">
-<div class="tabs" role="tablist" aria-label="Fix example"><button class="tab" role="tab" aria-selected="true" aria-controls="p-vtt" id="t-vtt">Python (VTT)</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-srt" id="t-srt">Python (SRT)</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-js" id="t-js">JavaScript</button></div>
-<div class="cardbar-right"><div class="status"><i></i><b>200 OK</b></div><button class="copy" type="button" data-copy-panel>Copy</button></div>
-</div>
-<pre role="tabpanel" id="p-vtt" aria-labelledby="t-vtt"><span class="del">- # yt-dlp --write-auto-subs --skip-download --sub-format vtt URL</span><span class="add">+ from stonebridgeapi import get_transcript</span>
-t = get_transcript(
-    <span class="st">"https://www.youtube.com/watch?v=dQw4w9WgXcQ"</span>,
-    output_format=<span class="st">"vtt"</span>,
-)
-<span class="cm"># t.vtt, t.text, t.segments, t.language, t.is_auto_generated</span>
-open(<span class="st">"video.vtt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>).write(t.vtt)</pre>
-<pre role="tabpanel" id="p-srt" aria-labelledby="t-srt" hidden><span class="del">- # yt-dlp --write-subs --skip-download --sub-format srt URL</span><span class="add">+ from stonebridgeapi import get_transcript</span>
-t = get_transcript(
-    <span class="st">"https://www.youtube.com/watch?v=dQw4w9WgXcQ"</span>,
-    output_format=<span class="st">"srt"</span>,
-)
-open(<span class="st">"video.srt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>).write(t.srt)</pre>
-<pre role="tabpanel" id="p-js" aria-labelledby="t-js" hidden><span class="cm">// npm install stonebridgeapi</span>
-<span class="kw">import</span> { getTranscript } <span class="kw">from</span> <span class="st">'stonebridgeapi'</span>;
-
-<span class="kw">const</span> t = <span class="kw">await</span> getTranscript(
-  <span class="st">'https://www.youtube.com/watch?v=dQw4w9WgXcQ'</span>,
-  { outputFormat: <span class="st">'vtt'</span>, language: [<span class="st">'de'</span>, <span class="st">'en'</span>] },
-);
-console.log(t.vtt);</pre>
-</div>
-<p class="scope-note"><strong>Transcripts and subtitles only:</strong> Stonebridge fetches transcripts, timed segments, SRT, VTT, title, channel and chapters. It does not download video files. Set <code>APIFY_TOKEN</code> from your free Apify account (<a href="/deploy/">host guide</a>).</p>
-</div>
-</div>
+<h1><code>yt-dlp</code> <span class="deckline">HTTP Error 429</span> on subtitles: what still works</h1>
+<p class="doc-lead">You probably didn't send too many requests. YouTube now refuses auto-translated captions with a 429, even on the first try. The original captions still download.</p>
+<p class="byline">Tested December 14, 2026 with yt-dlp 2026.12.12</p>
 </div></section>
 
-<section class="band toned"><div class="w why-grid">
-<div class="prose">
-<h2>Why <code>yt-dlp</code> returns <code>HTTP Error 429</code> on subtitles</h2>
-<p><code>yt-dlp</code> "HTTP Error 429: Too Many Requests" on subtitles is common when it requests auto-translated caption tracks, and when YouTube rate-limits requests from cloud-provider IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions, Google Colab) or from IPs that sent too many requests.</p>
-<p>If your script calls <code>yt-dlp</code> only to pull captions or transcripts, <code>stonebridgeapi</code> replaces that step without proxies, cookies or YouTube login. Requests run on the Stonebridge Actor on Apify instead of your server IP.</p>
-<p>Stonebridge does transcripts and subtitles only, not video files. Every result includes <code>text</code>, timed <code>segments</code>, optional <code>srt</code> and <code>vtt</code>, <code>title</code>, channel, <code>chapters</code>, <code>language</code>, <code>isAutoGenerated</code> and <code>status</code>.</p>
-</div>
+<section class="band"><div class="w"><article class="art">
+<div class="err-box"><div class="err-bar"><span class="err-label"><i></i>The error</span><span class="err-src">yt-dlp</span></div><pre class="err-pre">ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests</pre></div>
+<div class="short"><p><strong>Quick fix:</strong> ask for the original track instead of a translated one.</p></div>
+<div class="code"><div class="cardbar"><span class="cardbar-title">Original-language captions only</span><button class="copy" type="button" data-copy-from="#c-fix">Copy</button></div><pre id="c-fix">yt-dlp --skip-download --write-auto-subs --sub-langs ".*-orig" "https://www.youtube.com/watch?v=VIDEO_ID"</pre></div>
+<p>If you see "Sign in to confirm you're not a bot" instead, that's a different problem. <a href="#server">Skip to the server section</a>.</p>
 
+<h2>Auto-translated subtitles are blocked for everyone</h2>
+<p>YouTube can machine-translate automatic captions into other languages. Those translated tracks are the ones getting the 429. We got it on the first request, from a home connection. A yt-dlp maintainer confirmed it in <a href="https://github.com/yt-dlp/yt-dlp/issues/13831">issue #13831</a>: "Only subtitles/captions that have been automatically translated into another language are affected."</p>
+<p>That thread had two workarounds: fresh browser cookies, and waiting 60 seconds before the subtitle request. A maintainer said on December 12 that <a href="https://github.com/yt-dlp/yt-dlp/issues/18244">they don't work anymore</a>.</p>
+<p>To see which tracks a video has:</p>
+<div class="code"><div class="cardbar"><span class="cardbar-title">List the tracks</span><button class="copy" type="button" data-copy-from="#c-list">Copy</button></div><pre id="c-list"><span class="cm"># automatic captions show almost every language, but the one ending</span>
+<span class="cm"># in -orig is the video's own; most others are translations</span>
+yt-dlp --list-subs "https://www.youtube.com/watch?v=VIDEO_ID"</pre></div>
+<p>We ran the quick fix on PSY's Gangnam Style and got the Korean <code>ko-orig.vtt</code> with no error. A few more things that help:</p>
+<ul>
+<li><code>--extractor-args "youtube:skip=translated_subs"</code> won't save you here. It only skips translated <em>manual</em> subtitles, not translated automatic ones.</li>
+<li>Add <code>-i</code> if you still want the video when the subtitles fail.</li>
+<li>For playlists and batches, add <code>-t sleep</code>.</li>
+</ul>
+<p>If you need another language, download the original captions and translate the text yourself.</p>
+
+<h2 id="server">On a server, you don't even get to the subtitles</h2>
+<p>The same day, we ran yt-dlp on a GitHub Actions runner (Microsoft's network, US), with curl_cffi and Deno installed. Ten well-known videos. Nine of them stopped here, before any subtitle request:</p>
+<div class="err-box"><div class="err-bar"><span class="err-label"><i></i>The error</span><span class="err-src">yt-dlp</span></div><pre class="err-pre">ERROR: [youtube] VIDEO_ID: Sign in to confirm you're not a bot.</pre></div>
+<p>That isn't a subtitle problem, and it isn't your command. The same command worked from a laptop on one of the failed videos. YouTube doesn't trust the server's IP address. People report the same on AWS, Google Cloud, Azure, Vercel, Render, Railway and Fly.io.</p>
+<p>yt-dlp gives you two ways around it:</p>
+<div class="code"><div class="cardbar"><span class="cardbar-title">Cookies or a proxy</span><button class="copy" type="button" data-copy-from="#c-srv">Copy</button></div><pre id="c-srv"><span class="cm"># cookies exported from a browser that is logged in to YouTube</span>
+yt-dlp --cookies cookies.txt --skip-download --write-auto-subs --sub-langs ".*-orig" "URL"
+
+<span class="cm"># send the traffic through a home (residential) connection</span>
+yt-dlp --proxy "http://user:pass@host:port" --skip-download --write-auto-subs --sub-langs ".*-orig" "URL"</pre></div>
+<p>Cookies are free, but they expire, and the account they came from can get flagged. Residential proxies are usually billed per GB. If you need the video file as well, you'll need one of these.</p>
+
+<h2>If you only need the text or the subtitle file</h2>
+<p>That's the part Stonebridge does. The request runs on Apify's servers instead of yours, so your server's IP doesn't matter. The first 2,500 a month are free, then it's $2 per 1,000. Lookups that find no captions cost nothing.</p>
+<div class="code"><div class="cardbar"><span class="cardbar-title">Save a video's subtitles as SRT</span><button class="copy" type="button" data-copy-from="#c-sb">Copy</button></div><pre id="c-sb">pip install stonebridgeapi
+export APIFY_TOKEN=apify_api_...
+
+stonebridgeapi "https://www.youtube.com/watch?v=VIDEO_ID" --lang en --format srt &gt; video.srt</pre></div>
+<div class="cta-row"><a class="btn" href="https://console.apify.com/settings/integrations">Get a free API token</a><a class="sec-link" href="/#docs">Python, JavaScript and HTTP docs</a></div>
+<p>Here are both on that same runner, with the same ten videos:</p>
+<div class="tbl"><table><thead><tr><th>Video</th><th>yt-dlp</th><th>Stonebridge</th></tr></thead><tbody><tr><td>What the heck is the event loop anyway?</td><td>bot check</td><td>en, 3.1 s</td></tr><tr><td>Never Gonna Give You Up</td><td>worked</td><td>en, 2.6 s</td></tr><tr><td>Me at the zoo</td><td>bot check</td><td>en, 2.1 s</td></tr><tr><td>Gangnam Style</td><td>bot check</td><td>ko, 2.3 s</td></tr><tr><td>Despacito</td><td>bot check</td><td>es, 1.9 s</td></tr><tr><td>Inside the Mind of a Master Procrastinator</td><td>bot check</td><td>en, 2.4 s</td></tr><tr><td>Steve Jobs' 2005 Stanford address</td><td>bot check</td><td>en, 2.1 s</td></tr><tr><td>Learn Python, 4h 26m course</td><td>bot check</td><td>en, 3.2 s</td></tr><tr><td>But what is a neural network?</td><td>bot check</td><td>en, 2.4 s</td></tr><tr><td>Do schools kill creativity?</td><td>bot check</td><td>en, 2.2 s</td></tr></tbody></table></div>
+<p>We asked for English. Stonebridge found no English track on two of them, so those came back in Korean and Spanish. Add <code>--strict</code> if you'd rather get an error than another language.</p>
+<p>Stonebridge doesn't download video files, and it can't get YouTube's machine-translated tracks either.</p>
+</article></div></section>
+
+<section class="band toned"><div class="w">
 <div class="agent-panel">
 <span class="eyebrow">AI coding agents</span>
 <h2>Or let your AI agent do it</h2>
@@ -194,38 +206,13 @@ console.log(t.vtt);</pre>
 </div>
 </div></section>
 
-<section class="band"><div class="w">
-<div class="sec-head">
-<h2>How Stonebridge compares to the usual workarounds</h2>
-<p class="lead">The official YouTube Data API v3 only lets you download captions for videos you own. Here is how the alternatives compare when fetching subtitles at scale.</p>
-</div>
-<div class="vs">
-<div class="vs-rail" aria-hidden="true"><span></span><span>Cost</span><span>Blocking</span><span>Account risk</span><span>Setup</span></div>
-<div class="opt"><h3>Residential proxies</h3><dl><div class="row"><dt>Cost</dt><dd>Billed per GB, paid even when a request is blocked</dd></div><div class="row"><dt>Blocking</dt><dd>Still blocked part of the time</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>Rotating residential proxy config</dd></div></dl></div>
-<div class="opt"><h3>YouTube cookies</h3><dl><div class="row"><dt>Cost</dt><dd>No per-request fee</dd></div><div class="row"><dt>Blocking</dt><dd>Cookies expire and break runs</dd></div><div class="row"><dt>Account risk</dt><dd>YouTube can ban the account</dd></div><div class="row"><dt>Setup</dt><dd>Exporting and refreshing cookies</dd></div></dl></div>
-<div class="opt"><h3>Home server</h3><dl><div class="row"><dt>Cost</dt><dd>Your time and home connection</dd></div><div class="row"><dt>Blocking</dt><dd>Breaks when you are not home</dd></div><div class="row"><dt>Account risk</dt><dd>No YouTube login required</dd></div><div class="row"><dt>Setup</dt><dd>An evening of setup, often more</dd></div></dl></div>
-<div class="opt us"><h3>Stonebridge</h3><dl><div class="row"><dt>Cost</dt><dd>$2 per 1,000 transcripts ($0.002 each). Failed lookups cost nothing.</dd></div><div class="row"><dt>Blocking</dt><dd>Runs on the Stonebridge Actor on Apify, not your server IP</dd></div><div class="row"><dt>Account risk</dt><dd>No cookies, no YouTube login, no banned accounts</dd></div><div class="row"><dt>Setup</dt><dd>One call to get_transcript plus APIFY_TOKEN</dd></div></dl></div>
-</div>
-</div></section>
-
-<section class="band toned"><div class="w price-strip">
-<div>
-<div class="price-lock"><span class="price-num">$2</span><span class="price-unit">per 1,000 transcripts. Your first 2,500 every month are free on Apify’s free plan. Failed lookups are never charged.</span></div>
-<p class="lead">No subscription, no minimum. A 3-hour livestream costs the same $0.002 as a 30-second Short. Billed through your Apify account.</p>
-</div>
-<div class="price-actions">
-<a class="btn" href="https://console.apify.com/settings/integrations">Get API token</a>
-<a class="sec-link" href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify Store page</a>
-</div>
-</div></section>
-
 <section class="band" id="faq"><div class="w faq-layout">
 <h2>Questions</h2>
 <div class="faq">
-<div><h3>Why does yt-dlp fail with HTTP Error 429 when downloading video subtitles?</h3><p>HTTP Error 429 on subtitles is common in yt-dlp when it requests auto-translated caption tracks, and when YouTube rate-limits requests from cloud-provider IP ranges or IPs that made too many requests.</p></div>
-<div><h3>Does Stonebridge API download video files or only transcripts and subtitles?</h3><p>Stonebridge API fetches transcripts and subtitles only: plain text, timed segments, SRT, VTT, title, channel and chapters. It does not download video files.</p></div>
-<div><h3>How does language selection work in Stonebridge API?</h3><p>Pass a language preference list such as ["de", "en"]. Regional tracks like pt-BR are matched automatically, and each response includes language and isAutoGenerated.</p></div>
-<div><h3>What does Stonebridge API return if a video has no captions?</h3><p>Each response returns a clear status: ok, no_transcript, invalid_input or error. Lookups that fail because there are no captions, the video is private or the link is bad cost nothing.</p></div>
+<div><h3>Why does yt-dlp return HTTP Error 429 on subtitles on the first request?</h3><p>Because it is asking for an auto-translated caption track. YouTube refuses those with a 429 on any connection, however few requests you send. Manual subtitles and the original-language automatic captions still download.</p></div>
+<div><h3>How do I download only the original auto-generated captions with yt-dlp?</h3><p>Use --sub-langs ".*-orig" together with --write-auto-subs and --skip-download. It picks the video's own language, whatever that is.</p></div>
+<div><h3>Why does yt-dlp say "Sign in to confirm you're not a bot" on my server?</h3><p>YouTube doesn't trust the server's IP address. The same command usually works from a home connection. On a server you need cookies, a residential proxy, or a service that fetches the subtitles for you.</p></div>
+<div><h3>Does Stonebridge download video files?</h3><p>No. Stonebridge fetches transcripts and subtitles only, as plain text, timed segments, SRT or VTT. Use yt-dlp for the video file.</p></div>
 </div>
 </div></section>
 
