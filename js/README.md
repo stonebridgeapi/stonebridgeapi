@@ -153,6 +153,8 @@ const transcripts = await getChannelTranscripts('https://www.youtube.com/@freeco
 
 Every function also takes `maxChargeUsd` (stop the run at that spend) and `token`. Full types ship with the package. Videos, channels and playlists can be links, IDs or `@handles`.
 
+YouTube sometimes refuses comment and video-details requests (HTTP 403). Those lookups are free and come back with an `error` field; running them again often works.
+
 `getChannels` also takes video links (you get the video's channel). `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `null` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
 
 ## Use as an MCP server

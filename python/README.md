@@ -152,6 +152,8 @@ for t in channel_transcripts("https://www.youtube.com/@freecodecamp", 10, "en"):
 
 Every function also takes `max_charge_usd` (stop the run at that spend) and `token`. Videos, channels and playlists can be links, IDs or `@handles`.
 
+YouTube sometimes refuses comment and video-details requests (HTTP 403). Those lookups are free and come back with an `error` field; running them again often works.
+
 `channels()` also takes video links (you get the video's channel); `get_channels()` is the same function. `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `None` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
 
 ## Command line
