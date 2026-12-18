@@ -258,7 +258,7 @@ r = requests.get(
 <div class="host-meta">
 <h2>Search jobs</h2>
 <span class="host-where">GET /v1/jobs · 1 credit per job returned</span>
-<p>Newest first. Filter by <code>title</code>, <code>location</code>, <code>days</code>, <code>remote</code>, <code>salary</code> (only jobs with published pay), <code>team</code>, <code>tool</code>, <code>company</code> and <code>exclude</code>. Use <code>perCompany</code> to stop one big employer filling the page, and <code>description=false</code> for a lighter response. Up to 500 jobs per call; page with <code>offset</code>.</p>
+<p>Newest first. Filter by <code>title</code>, <code>location</code>, <code>days</code>, <code>remote</code>, <code>salary</code> (only jobs with published pay), <code>team</code>, <code>tool</code>, <code>company</code>, <code>exclude</code> and <code>ats</code> (platform). Use <code>perCompany</code> to stop one big employer filling the page, and <code>description=false</code> for a lighter response. Up to 500 jobs per call; page with <code>offset</code>.</p>
 <p>Teams: Sales, Marketing, Customer Support, Engineering, Data &amp; AI, Product, Design, Security, Finance &amp; Legal, People, Operations, Consulting &amp; Strategy, Healthcare, Retail &amp; Hospitality, Education, Trades &amp; Field.</p>
 </div>
 <div class="code">
@@ -322,7 +322,17 @@ r = requests.get(
 <div class="cta-row"><a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a><a class="sec-link" href="mailto:hello@stonebridgeapi.com">Need the whole index as a file? Email us</a></div>
 </div></section>
 
-<section class="band" id="faq"><div class="w faq-layout">
+<section class="band" id="platforms"><div class="w">
+<div class="related-head">
+<h2>By platform</h2>
+<nav class="related-nav" aria-label="Related sections"><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav>
+</div>
+<ul class="related-list">
+<li><a href="/jobs/greenhouse/"><span class="rel-lib">Greenhouse</span><span class="rel-err">173,818 jobs · 5,023 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/ashby/"><span class="rel-lib">Ashby</span><span class="rel-err">60,382 jobs · 3,381 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/teamtailor/"><span class="rel-lib">Teamtailor</span><span class="rel-err">33,946 jobs · 2,133 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/recruitee/"><span class="rel-lib">Recruitee</span><span class="rel-err">28,573 jobs · 1,840 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/personio/"><span class="rel-lib">Personio</span><span class="rel-err">27,542 jobs · 2,944 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/lever/"><span class="rel-lib">Lever</span><span class="rel-err">15,072 jobs · 199 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/pinpoint/"><span class="rel-lib">Pinpoint</span><span class="rel-err">5,859 jobs · 162 companies</span><span class="rel-arrow">Open -&gt;</span></a></li><li><a href="/jobs/gem/"><span class="rel-lib">Gem</span><span class="rel-err">5,624 jobs · 927 companies</span><span class="rel-arrow">Open -&gt;</span></a></li>
+</ul>
+</div></section>
+
+<section class="band toned" id="faq"><div class="w faq-layout">
 <h2>Questions</h2>
 <div class="faq">
 <div><h3>Where do the jobs come from?</h3><p>From the public job boards companies run on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem: the same pages their careers sites show. Each job links back to the company’s own posting.</p></div>
