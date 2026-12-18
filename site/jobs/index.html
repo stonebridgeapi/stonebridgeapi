@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Postings API: 350,000+ jobs from company career sites</title>
+<meta name="description" content="Job postings API with 350,000+ open jobs from 16,000+ companies on Greenhouse, Lever, Ashby and five more. Each job links to the employer. Refreshed every weekday. 250 jobs a month free.">
+<link rel="canonical" href="https://stonebridgeapi.com/jobs/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:title" content="Job Postings API: 350,000+ jobs from company career sites">
+<meta property="og:description" content="Job postings API with 350,000+ open jobs from 16,000+ companies on Greenhouse, Lever, Ashby and five more. Each job links to the employer. Refreshed every weekday. 250 jobs a month free.">
+<meta property="og:url" content="https://stonebridgeapi.com/jobs/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/docs.css">
+<style>
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule-strong);border-left:1px solid var(--rule)}
+.stat-grid>div{padding:18px 20px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat-grid b{display:block;font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(30px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+.stat-grid span{display:block;margin-top:6px;font-size:14px;color:var(--ink2)}
+.stat-note{margin:14px 0 26px;font-size:13.5px;line-height:1.55;color:var(--ink3)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.plan{padding:22px 22px 20px;background:var(--elev);border:1px solid var(--rule);border-radius:var(--r-md)}
+.plan.us{border-color:var(--accent-border);box-shadow:inset 0 3px 0 var(--accent)}
+.plan h3{margin:0 0 10px;font-size:15px;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;color:var(--ink2)}
+.plan p{margin:0;color:var(--ink2)}
+.plan .plan-price{font-family:Newsreader,Georgia,serif;font-size:38px;line-height:1.1;color:var(--ink);margin-bottom:8px}
+.plan .plan-price small{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;color:var(--ink3);margin-left:3px}
+.plan .plan-eg{margin-top:10px;font-size:13.5px;color:var(--ink3)}
+@media (max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebAPI",
+  "name": "Career Site Jobs API",
+  "description": "Job postings API with 350,000+ open jobs from 16,000+ companies on Greenhouse, Lever, Ashby and five more. Each job links to the employer. Refreshed every weekday. 250 jobs a month free.",
+  "url": "https://stonebridgeapi.com/jobs/",
+  "documentation": "https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6",
+  "provider": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Basic",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "Pro",
+      "price": "15",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "Ultra",
+      "price": "45",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "Mega",
+      "price": "99",
+      "priceCurrency": "USD"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://stonebridgeapi.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Jobs API",
+      "item": "https://stonebridgeapi.com/jobs/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where do the jobs come from?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "From the public job boards companies run on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem: the same pages their careers sites show. Each job links back to the company's own posting."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How fresh is it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every board is read again every weekday. New jobs appear on the next refresh and closed jobs drop out. Each job has postedAt, so days=1 gives you only the newest."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which countries?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every country these companies hire in. The biggest are the United States (162,000+ jobs), Germany, the United Kingdom, the Netherlands, France, India and Canada. Filter with location, by country or city."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it include salaries?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the company publishes pay, you get salaryMin, salaryMax, currency and period. That is about 43,000 jobs today. salary=true returns only those."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a credit cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One job returned is one credit; one company is five. A search that finds nothing, or a request with a mistake in it, costs zero. On Pro that works out to $3 per 1,000 jobs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I get every job at one company?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. company=Stripe returns its open jobs, and /v1/companies shows how many it has open and how many it added in the last 7 and 30 days."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you have LinkedIn or Indeed jobs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. We read employers' own job boards only, so every link goes to the company and every job is a real opening it posted."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="w">
+<a class="mark" href="/">
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
+<span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
+</a>
+<nav class="links" aria-label="Main"><a href="/">YouTube API</a><a href="/jobs/" class="is-current">Jobs API</a><a href="#search-jobs">Endpoints</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav>
+<div class="right"><a class="gh" href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a class="btn sm" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a></div>
+</div></header>
+
+<main>
+<section class="doc-hero"><div class="w">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Jobs API</span></nav>
+<h1><span class="deckline">Job postings API</span> with every job linked to the employer’s own careers page</h1>
+<p class="doc-lead">350,000+ open jobs from 16,000+ companies, read from the job boards those companies run on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed every weekday. Full descriptions, pay when the company publishes it, the tools named in the ad, and no copies from other job sites.</p>
+
+<div class="fix-grid">
+<div class="fix-diag">
+<div class="stat-grid" aria-label="What is in the index">
+<div><b>350,816</b><span>open jobs</span></div>
+<div><b>16,483</b><span>companies</span></div>
+<div><b>65,000+</b><span>remote jobs</span></div>
+<div><b>34,899</b><span>posted in the last 7 days</span></div>
+</div>
+<p class="stat-note">Counts from the December 17, 2026 refresh. United States 162,186 · Germany 25,359 · United Kingdom 17,569 · Netherlands 14,174 · France 10,314 · India 6,779 · Canada 6,360 · 100+ countries in total.</p>
+
+<div class="cta-row">
+<a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a>
+<a class="sec-link" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/playground/searchJobs">Try it in the browser</a>
+</div>
+<p class="price-line"><strong>250 jobs a month free.</strong> Then from $15 for 5,000. Searches with no results cost nothing.</p>
+</div>
+
+<div class="fix-code">
+<div class="card">
+<div class="cardbar">
+<div class="tabs" role="tablist" aria-label="Request"><button class="tab" role="tab" aria-selected="true" aria-controls="p-curl" id="t-curl">curl</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-py" id="t-py">Python</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-js" id="t-js">JavaScript</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-out" id="t-out">Response</button></div>
+<div class="cardbar-right"><div class="status"><i></i><b>200 OK</b></div><button class="copy" type="button" data-copy-panel>Copy</button></div>
+</div>
+<pre role="tabpanel" id="p-curl" aria-labelledby="t-curl">curl -G <span class="st">"https://career-site-jobs-api6.p.rapidapi.com/v1/jobs"</span> \
+  --data-urlencode <span class="st">"title=data engineer"</span> \
+  --data-urlencode <span class="st">"location=United States"</span> \
+  -d days=<span class="nm">7</span> -d limit=<span class="nm">25</span> \
+  -H <span class="st">"x-rapidapi-key: YOUR_KEY"</span> \
+  -H <span class="st">"x-rapidapi-host: career-site-jobs-api6.p.rapidapi.com"</span></pre>
+<pre role="tabpanel" id="p-py" aria-labelledby="t-py" hidden><span class="kw">import</span> requests
+
+r = requests.get(
+    <span class="st">"https://career-site-jobs-api6.p.rapidapi.com/v1/jobs"</span>,
+    params={<span class="st">"title"</span>: <span class="st">"data engineer"</span>, <span class="st">"location"</span>: <span class="st">"United States"</span>,
+            <span class="st">"days"</span>: <span class="nm">7</span>, <span class="st">"limit"</span>: <span class="nm">25</span>},
+    headers={<span class="st">"x-rapidapi-key"</span>: <span class="st">"YOUR_KEY"</span>,
+             <span class="st">"x-rapidapi-host"</span>: <span class="st">"career-site-jobs-api6.p.rapidapi.com"</span>},
+)
+<span class="kw">for</span> job <span class="kw">in</span> r.json()[<span class="st">"items"</span>]:
+    print(job[<span class="st">"company"</span>], job[<span class="st">"title"</span>], job[<span class="st">"url"</span>])</pre>
+<pre role="tabpanel" id="p-js" aria-labelledby="t-js" hidden><span class="kw">const</span> q = <span class="kw">new</span> URLSearchParams({ title: <span class="st">'data engineer'</span>, location: <span class="st">'United States'</span>, days: <span class="st">'7'</span> });
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="st">`https://career-site-jobs-api6.p.rapidapi.com/v1/jobs?${q}`</span>, {
+  headers: {
+    <span class="st">'x-rapidapi-key'</span>: process.env.RAPIDAPI_KEY,
+    <span class="st">'x-rapidapi-host'</span>: <span class="st">'career-site-jobs-api6.p.rapidapi.com'</span>,
+  },
+});
+<span class="kw">const</span> { items } = <span class="kw">await</span> res.json();</pre>
+<pre role="tabpanel" id="p-out" aria-labelledby="t-out" hidden>{
+  <span class="jk">"count"</span>: <span class="nm">25</span>,
+  <span class="jk">"items"</span>: [{
+    <span class="jk">"title"</span>: <span class="st">"Data Engineer"</span>,
+    <span class="jk">"company"</span>: <span class="st">"Triumph Arcade"</span>,
+    <span class="jk">"website"</span>: <span class="st">"triumpharcade.com"</span>,
+    <span class="jk">"team"</span>: <span class="st">"Data &amp; AI"</span>,
+    <span class="jk">"location"</span>: <span class="st">"San Francisco HQ"</span>,
+    <span class="jk">"countries"</span>: [<span class="st">"United States"</span>],
+    <span class="jk">"remote"</span>: <span class="kw">false</span>,
+    <span class="jk">"employmentType"</span>: <span class="st">"FullTime"</span>,
+    <span class="jk">"postedAt"</span>: <span class="st">"2026-12-17T19:05:22Z"</span>,
+    <span class="jk">"salaryMin"</span>: <span class="nm">200000</span>, <span class="jk">"salaryMax"</span>: <span class="nm">400000</span>,
+    <span class="jk">"salaryCurrency"</span>: <span class="st">"USD"</span>, <span class="jk">"salaryPeriod"</span>: <span class="st">"1 YEAR"</span>,
+    <span class="jk">"url"</span>: <span class="st">"https://jobs.ashbyhq.com/triumph-arcade/ab36ef22-…"</span>,
+    <span class="jk">"ats"</span>: <span class="st">"ashby"</span>,
+    <span class="jk">"description"</span>: <span class="st">"THE ROLE\n\nThe right candidate is passionate…"</span>
+  }, …]
+}</pre>
+</div>
+<p class="scope-note">The <code>url</code> is the company’s own posting, where candidates apply. Real response from December 17, 2026, shortened.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w">
+<div class="sec-head">
+<h2>Two endpoints</h2>
+<p class="lead">One for jobs, one for the companies behind them. Both take the same filters and return JSON.</p>
+</div>
+<div class="host-list">
+<article class="host-sec" id="search-jobs">
+<div class="host-meta">
+<h2>Search jobs</h2>
+<span class="host-where">GET /v1/jobs · 1 credit per job returned</span>
+<p>Newest first. Filter by <code>title</code>, <code>location</code>, <code>days</code>, <code>remote</code>, <code>salary</code> (only jobs with published pay), <code>team</code>, <code>tool</code>, <code>company</code> and <code>exclude</code>. Use <code>perCompany</code> to stop one big employer filling the page, and <code>description=false</code> for a lighter response. Up to 500 jobs per call; page with <code>offset</code>.</p>
+<p>Teams: Sales, Marketing, Customer Support, Engineering, Data &amp; AI, Product, Design, Security, Finance &amp; Legal, People, Operations, Consulting &amp; Strategy, Healthcare, Retail &amp; Hospitality, Education, Trades &amp; Field.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">Remote Python jobs with pay, last 14 days</span><button class="copy" type="button" data-copy-from="#c-jobs">Copy</button></div>
+<pre id="c-jobs">GET /v1/jobs?tool=Python&amp;remote=true&amp;salary=true&amp;days=14&amp;perCompany=2</pre>
+</div>
+</article>
+
+<article class="host-sec" id="companies-hiring">
+<div class="host-meta">
+<h2>Companies hiring</h2>
+<span class="host-where">GET /v1/companies · 5 credits per company returned</span>
+<p>One row per company hiring for what you ask, with its matching jobs and links, total open jobs, new jobs in the last 7 and 30 days, which teams are growing, where it hires and the tools named across its ads. A company adding five sales reps this month that names Salesforce in every ad is a warm lead for anyone selling to sales teams.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">US companies hiring sales reps who use Salesforce</span><button class="copy" type="button" data-copy-from="#c-co">Copy</button></div>
+<pre id="c-co">GET /v1/companies?team=Sales&amp;tool=Salesforce
+                 &amp;location=United States&amp;days=30
+
+{
+  <span class="jk">"company"</span>: <span class="st">"Toast"</span>,
+  <span class="jk">"website"</span>: <span class="st">"toasttab.com"</span>,
+  <span class="jk">"matchingJobs"</span>: <span class="nm">76</span>,
+  <span class="jk">"openJobs"</span>: <span class="nm">302</span>,
+  <span class="jk">"newJobs7d"</span>: <span class="nm">82</span>,
+  <span class="jk">"newJobs30d"</span>: <span class="nm">154</span>,
+  <span class="jk">"newTeams30d"</span>: { <span class="jk">"Sales"</span>: <span class="nm">84</span>, <span class="jk">"Engineering"</span>: <span class="nm">19</span>, … },
+  <span class="jk">"toolsMentioned"</span>: [{ <span class="jk">"tool"</span>: <span class="st">"Salesforce"</span>, <span class="jk">"jobs"</span>: <span class="nm">197</span> }, …],
+  <span class="jk">"matchedJobs"</span>: [{ <span class="jk">"title"</span>: <span class="st">"Account Manager, SMB"</span>, … }]
+}</pre>
+</div>
+</article>
+</div>
+</div></section>
+
+<section class="band"><div class="w">
+<div class="sec-head">
+<h2>Where job data usually comes from</h2>
+<p class="lead">Most job APIs either copy listings from job boards or scrape LinkedIn and Indeed. Here is what each route gives you.</p>
+</div>
+<div class="vs">
+<div class="vs-rail" aria-hidden="true"><span></span><span>Links to</span><span>Duplicates</span><span>Freshness</span><span>Cost</span></div>
+<div class="opt"><h3>Job board aggregators</h3><dl><div class="row"><dt>Links to</dt><dd>Often a third-party job site, sometimes one full of ads</dd></div><div class="row"><dt>Duplicates</dt><dd>The same job from several boards</dd></div><div class="row"><dt>Freshness</dt><dd>Old copies stay up after the job closes</dd></div><div class="row"><dt>Cost</dt><dd>Per request, whatever comes back</dd></div></dl></div>
+<div class="opt"><h3>LinkedIn and Indeed scrapers</h3><dl><div class="row"><dt>Links to</dt><dd>The LinkedIn or Indeed page</dd></div><div class="row"><dt>Duplicates</dt><dd>Promoted and reposted jobs mixed in</dd></div><div class="row"><dt>Freshness</dt><dd>Live, until the site blocks the scraper</dd></div><div class="row"><dt>Cost</dt><dd>Per run or per result, plus failed runs</dd></div></dl></div>
+<div class="opt"><h3>Scrape career sites yourself</h3><dl><div class="row"><dt>Links to</dt><dd>The employer</dd></div><div class="row"><dt>Duplicates</dt><dd>None</dd></div><div class="row"><dt>Freshness</dt><dd>As often as you run it</dd></div><div class="row"><dt>Cost</dt><dd>Finding 16,000 boards across eight platforms, then keeping it running</dd></div></dl></div>
+<div class="opt us"><h3>Stonebridge</h3><dl><div class="row"><dt>Links to</dt><dd>The employer’s own posting, every time</dd></div><div class="row"><dt>Duplicates</dt><dd>One row per posting, no copies from other sites</dd></div><div class="row"><dt>Freshness</dt><dd>Every weekday. Closed jobs drop out on the next refresh.</dd></div><div class="row"><dt>Cost</dt><dd>Per job returned. Empty searches and errors are free.</dd></div></dl></div>
+</div>
+</div></section>
+
+<section class="band toned" id="pricing"><div class="w">
+<div class="sec-head">
+<h2>Pricing</h2>
+<p class="lead">Monthly plans on RapidAPI. A credit is one job returned, or five for a company. Searches with no results and errors cost nothing.</p>
+</div>
+<div class="plans">
+<div class="plan"><h3>Basic</h3><p class="plan-price">$0</p><p>250 credits a month</p><p class="plan-eg">Enough to try every filter</p></div>
+<div class="plan"><h3>Pro</h3><p class="plan-price">$15<small>/month</small></p><p>5,000 credits</p><p class="plan-eg">$3 per 1,000 jobs</p></div>
+<div class="plan us"><h3>Ultra</h3><p class="plan-price">$45<small>/month</small></p><p>20,000 credits</p><p class="plan-eg">$2.25 per 1,000 jobs</p></div>
+<div class="plan"><h3>Mega</h3><p class="plan-price">$99<small>/month</small></p><p>50,000 credits</p><p class="plan-eg">About $2 per 1,000 jobs</p></div>
+</div>
+<div class="cta-row"><a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a><a class="sec-link" href="mailto:hello@stonebridgeapi.com">Need the whole index as a file? Email us</a></div>
+</div></section>
+
+<section class="band" id="faq"><div class="w faq-layout">
+<h2>Questions</h2>
+<div class="faq">
+<div><h3>Where do the jobs come from?</h3><p>From the public job boards companies run on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem: the same pages their careers sites show. Each job links back to the company’s own posting.</p></div>
+<div><h3>How fresh is it?</h3><p>Every board is read again every weekday. New jobs appear on the next refresh and closed jobs drop out. Each job has <code>postedAt</code>, so <code>days=1</code> gives you only the newest.</p></div>
+<div><h3>Which countries?</h3><p>Every country these companies hire in. The biggest are the United States (162,000+ jobs), Germany, the United Kingdom, the Netherlands, France, India and Canada. Filter with <code>location</code>, by country or city.</p></div>
+<div><h3>Does it include salaries?</h3><p>When the company publishes pay, you get <code>salaryMin</code>, <code>salaryMax</code>, currency and period. That is about 43,000 jobs today. <code>salary=true</code> returns only those.</p></div>
+<div><h3>What does a credit cost?</h3><p>One job returned is one credit; one company is five. A search that finds nothing, or a request with a mistake in it, costs zero. On Pro that works out to $3 per 1,000 jobs.</p></div>
+<div><h3>Can I get every job at one company?</h3><p>Yes. <code>company=Stripe</code> returns its open jobs, and <code>/v1/companies</code> shows how many it has open and how many it added in the last 7 and 30 days.</p></div>
+<div><h3>Do you have LinkedIn or Indeed jobs?</h3><p>No. We read employers’ own job boards only, so every link goes to the company and every job is a real opening it posted.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="w">
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="/jobs/">Jobs API</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a></nav>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash = b => {
+  if (!b.dataset.label) b.dataset.label = b.textContent;
+  clearTimeout(b._t);
+  b.textContent = 'Copied';
+  b.classList.add('copied');
+  b._t = setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove('copied'); }, 1600);
+};
+async function copyText(text, b) {
+  try { await navigator.clipboard.writeText(text); flash(b); }
+  catch { b.textContent = 'Select it'; }
+}
+document.querySelectorAll('.inst').forEach(box => {
+  const code = box.querySelector('code');
+  box.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+    box.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === btn));
+    code.textContent = btn.dataset.cmd;
+  }));
+});
+document.querySelectorAll('[data-copy-from]').forEach(b => b.addEventListener('click', () => copyText(document.querySelector(b.dataset.copyFrom).textContent.trim(), b)));
+document.querySelectorAll('[data-copy-panel]').forEach(b => b.addEventListener('click', () => {
+  const panel = b.closest('.card, .code').querySelector('[role=tabpanel]:not([hidden])');
+  copyText(panel.textContent.trim(), b);
+}));
+document.querySelectorAll('[role=tablist]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+    });
+  });
+});
+const topBar = document.querySelector('.top');
+if (topBar && !reduce) {
+  let tick = false;
+  const sync = () => {
+    tick = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0) topBar.style.setProperty('--scroll', Math.min(1, Math.max(0, scrollY / max)).toFixed(4));
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+  sync();
+}
+}
+</script>
+</body>
+</html>

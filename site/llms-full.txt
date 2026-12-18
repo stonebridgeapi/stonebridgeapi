@@ -28,7 +28,7 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - [Fix youtube_transcript_api IpBlocked](https://stonebridgeapi.com/fix/ipblocked/): Drop-in Python import replacement when YouTube blocks server IPs with IpBlocked.
 - [Fix youtube-transcript too many requests](https://stonebridgeapi.com/fix/youtube-transcript-too-many-requests/): Drop-in npm import replacement for the captcha and too-many-requests error.
 - [Fix yt-dlp "Sign in to confirm you're not a bot"](https://stonebridgeapi.com/fix/yt-dlp-sign-in-to-confirm-youre-not-a-bot/): Fetch SRT, VTT and plain text subtitles without YouTube cookies or login.
-- [Fix yt-dlp HTTP Error 429 on subtitles](https://stonebridgeapi.com/fix/yt-dlp-http-error-429/): Why yt-dlp returns 429 on auto-translated subtitles even on the first request, the --sub-langs ".*-orig" command that still works, and what to do on servers. Tested December 2026.
+- [Fix yt-dlp HTTP Error 429 on subtitles](https://stonebridgeapi.com/fix/yt-dlp-http-error-429/): Why yt-dlp returns 429 on auto-translated subtitles even on the first request, the --sub-langs ".*-orig" command that still works, how to get translated subtitles anyway (stonebridgeapi --translate), and what to do on servers. Tested December 2026.
 - [Deploy YouTube transcripts on cloud hosts](https://stonebridgeapi.com/deploy/): Where to set APIFY_TOKEN on AWS Lambda, Vercel, Render, Railway, Fly.io, Heroku, GitHub Actions and Google Colab.
 
 ## More YouTube data (same Apify token)
@@ -38,6 +38,10 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - [YouTube Comments Scraper](https://apify.com/stonebridgeapi/youtube-comments-scraper): comments and replies with likes, hearts and pins. $1 per 1,000.
 - [YouTube Video Details Scraper](https://apify.com/stonebridgeapi/youtube-video-details-scraper): exact views and likes, publish date, length, description for videos or whole channels. $1.50 per 1,000.
 - [YouTube Channel Scraper](https://apify.com/stonebridgeapi/youtube-channel-scraper): subscribers (rounded as YouTube shows them), exact total views and video count, join date, country, About links and whether the channel has a business email (the email is never returned), from channel links, handles or video links, or found by keyword. $1 per 1,000 channels; not-found channels are free.
+
+## Job postings API
+
+- [Career Site Jobs API](https://stonebridgeapi.com/jobs/): 350,000+ open jobs from 16,000+ companies, read from their own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed every weekday. Every job links to the employer's own posting; full descriptions, pay when published, tools named in the ad. On RapidAPI (https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6): `GET https://career-site-jobs-api6.p.rapidapi.com/v1/jobs?title=data engineer&location=United States&days=7` (filters: title, location, days, remote, salary, team, tool, company, exclude, perCompany, limit, offset) and `GET /v1/companies?team=Sales&tool=Salesforce&location=United States` (companies hiring, with new jobs in 7 and 30 days, teams growing, tools named). Headers `x-rapidapi-key` and `x-rapidapi-host: career-site-jobs-api6.p.rapidapi.com`. 250 jobs a month free, then $15 for 5,000; 1 credit per job, 5 per company, empty searches free.
 
 ## Ready-made tasks (open, change the input, run)
 

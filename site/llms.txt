@@ -39,6 +39,10 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 - [YouTube Video Details Scraper](https://apify.com/stonebridgeapi/youtube-video-details-scraper): exact views and likes, publish date, length, description for videos or whole channels. $1.50 per 1,000.
 - [YouTube Channel Scraper](https://apify.com/stonebridgeapi/youtube-channel-scraper): subscribers (rounded as YouTube shows them), exact total views and video count, join date, country, About links and whether the channel has a business email (the email is never returned), from channel links, handles or video links, or found by keyword. $1 per 1,000 channels; not-found channels are free.
 
+## Job postings API
+
+- [Career Site Jobs API](https://stonebridgeapi.com/jobs/): 350,000+ open jobs from 16,000+ companies, read from their own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed every weekday. Every job links to the employer's own posting; full descriptions, pay when published, tools named in the ad. On RapidAPI (https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6): `GET https://career-site-jobs-api6.p.rapidapi.com/v1/jobs?title=data engineer&location=United States&days=7` (filters: title, location, days, remote, salary, team, tool, company, exclude, perCompany, limit, offset) and `GET /v1/companies?team=Sales&tool=Salesforce&location=United States` (companies hiring, with new jobs in 7 and 30 days, teams growing, tools named). Headers `x-rapidapi-key` and `x-rapidapi-host: career-site-jobs-api6.p.rapidapi.com`. 250 jobs a month free, then $15 for 5,000; 1 credit per job, 5 per company, empty searches free.
+
 ## Ready-made tasks (open, change the input, run)
 
 - [YouTube channel transcripts, latest 20 videos](https://apify.com/stonebridgeapi/youtube-transcript-api/examples/youtube-channel-transcripts-latest-20-videos)
