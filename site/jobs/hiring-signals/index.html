@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiring Signals API: companies adding jobs by team, tool and country</title>
+<meta name="description" content="Hiring signals API: which of 16,000+ companies are adding sales, AI or engineering jobs, which tools their ads name, and new jobs in 7 and 30 days, each linked to the real postings.">
+<link rel="canonical" href="https://stonebridgeapi.com/jobs/hiring-signals/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<meta property="og:title" content="Hiring Signals API: companies adding jobs by team, tool and country">
+<meta property="og:description" content="Hiring signals API: which of 16,000+ companies are adding sales, AI or engineering jobs, which tools their ads name, and new jobs in 7 and 30 days, each linked to the real postings.">
+<meta property="og:url" content="https://stonebridgeapi.com/jobs/hiring-signals/">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/docs.css">
+<style>
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule-strong);border-left:1px solid var(--rule)}
+.stat-grid>div{padding:18px 20px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat-grid b{display:block;font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(30px,3.4vw,40px);line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+.stat-grid span{display:block;margin-top:6px;font-size:14px;color:var(--ink2)}
+.stat-note{margin:14px 0 26px;font-size:13.5px;line-height:1.55;color:var(--ink3)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.plan{padding:22px 22px 20px;background:var(--elev);border:1px solid var(--rule);border-radius:var(--r-md)}
+.plan.us{border-color:var(--accent-border);box-shadow:inset 0 3px 0 var(--accent)}
+.plan h3{margin:0 0 10px;font-size:15px;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;color:var(--ink2)}
+.plan p{margin:0;color:var(--ink2)}
+.plan .plan-price{font-family:Newsreader,Georgia,serif;font-size:38px;line-height:1.1;color:var(--ink);margin-bottom:8px}
+.plan .plan-price small{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;color:var(--ink3);margin-left:3px}
+.plan .plan-eg{margin-top:10px;font-size:13.5px;color:var(--ink3)}
+@media (max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Hiring Signals API: companies adding jobs by team, tool and country",
+  "description": "Hiring signals API: which of 16,000+ companies are adding sales, AI or engineering jobs, which tools their ads name, and new jobs in 7 and 30 days, each linked to the real postings.",
+  "url": "https://stonebridgeapi.com/jobs/hiring-signals/",
+  "dateModified": "2026-12-18",
+  "author": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Stonebridge API",
+    "url": "https://stonebridgeapi.com/"
+  },
+  "mainEntityOfPage": "https://stonebridgeapi.com/jobs/hiring-signals/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://stonebridgeapi.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Jobs API",
+      "item": "https://stonebridgeapi.com/jobs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hiring signals API",
+      "item": "https://stonebridgeapi.com/jobs/hiring-signals/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What counts as a hiring signal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A company posting new jobs. For each company we count open jobs, jobs posted in the last 7 and 30 days, new jobs per team, remote jobs, the countries it hires in and the tools named in its ads. You choose the filter: a team, a tool, a job title or a country."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I see the jobs behind a signal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every company comes back with its matching jobs and links to the postings on its own careers page, so you can check the signal and quote the job in your outreach."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are tools found?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "From the text of the job ads. If a company asks for Salesforce experience in 197 ads, it shows Salesforce with 197. It is what the company says it uses, with the ads to prove it, not a guess from website trackers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How fresh is it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every company's job board is read again every weekday. New jobs show up the next morning and closed jobs drop out."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Five credits per company returned. The free plan has 250 credits a month; Pro is $15 for 5,000 credits, which is 1,000 companies. Searches that find nothing cost nothing."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="w">
+<a class="mark" href="/">
+<svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-h"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-h)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg>
+<span class="wordmark"><span class="word-name">Stonebridge</span> <span class="word-api">API</span></span>
+</a>
+<nav class="links" aria-label="Main"><a href="/">YouTube API</a><a href="/jobs/" class="is-current">Jobs API</a><a href="/jobs/#search-jobs">Endpoints</a><a href="/jobs/#pricing">Pricing</a><a href="#faq">Questions</a></nav>
+<div class="right"><a class="gh" href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a class="btn sm" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a></div>
+</div></header>
+
+<main>
+<section class="doc-hero"><div class="w">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/jobs/">Jobs API</a><span class="sep">/</span><span aria-current="page">Hiring signals</span></nav>
+<h1><span class="deckline">Hiring signals API</span>: which companies are adding jobs, by team, tool and country</h1>
+<p class="doc-lead">Every weekday we count new jobs at 16,000+ companies from their own careers pages. Ask for a team, a tool or a country and get the companies hiring for it, with new jobs in the last 7 and 30 days and links to the postings behind every number.</p>
+
+<div class="fix-grid">
+<div class="fix-diag">
+<div class="stat-grid" aria-label="Hiring signals in the index">
+<div><b>16,609</b><span>companies tracked</span></div>
+<div><b>5,872</b><span>posted new jobs in the last 7 days</span></div>
+<div><b>4,167</b><span>added 5+ jobs in 30 days</span></div>
+<div><b>2,899</b><span>name Salesforce in their ads</span></div>
+</div>
+<p class="stat-note">December 17, 2026 refresh. Tools most named in job ads: Python, AWS, Salesforce, TypeScript, Kubernetes, Azure, React, HubSpot, Snowflake, NetSuite.</p>
+<div class="cta-row">
+<a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a>
+<a class="sec-link" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/playground/companiesHiring">Try it in the browser</a>
+</div>
+<p class="price-line"><strong>50 companies a month free.</strong> Pro: 1,000 companies for $15. Empty searches cost nothing.</p>
+</div>
+
+<div class="fix-code">
+<div class="card">
+<div class="cardbar">
+<div class="tabs" role="tablist" aria-label="Request"><button class="tab" role="tab" aria-selected="true" aria-controls="p-req" id="t-req">Request</button><button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="p-res" id="t-res">Response</button></div>
+<div class="cardbar-right"><div class="status"><i></i><b>200 OK</b></div><button class="copy" type="button" data-copy-panel>Copy</button></div>
+</div>
+<pre role="tabpanel" id="p-req" aria-labelledby="t-req"><span class="cm"># US companies hiring sales reps who use Salesforce</span>
+curl -G <span class="st">"https://career-site-jobs-api6.p.rapidapi.com/v1/companies"</span> \
+  -d team=<span class="st">Sales</span> -d tool=<span class="st">Salesforce</span> \
+  --data-urlencode <span class="st">"location=United States"</span> \
+  -d days=<span class="nm">30</span> -d limit=<span class="nm">25</span> \
+  -H <span class="st">"x-rapidapi-key: YOUR_KEY"</span> \
+  -H <span class="st">"x-rapidapi-host: career-site-jobs-api6.p.rapidapi.com"</span></pre>
+<pre role="tabpanel" id="p-res" aria-labelledby="t-res" hidden>{
+  <span class="jk">"company"</span>: <span class="st">"Toast"</span>,
+  <span class="jk">"website"</span>: <span class="st">"toasttab.com"</span>,
+  <span class="jk">"matchingJobs"</span>: <span class="nm">76</span>,
+  <span class="jk">"openJobs"</span>: <span class="nm">302</span>,
+  <span class="jk">"newJobs7d"</span>: <span class="nm">82</span>,
+  <span class="jk">"newJobs30d"</span>: <span class="nm">154</span>,
+  <span class="jk">"newTeams30d"</span>: { <span class="jk">"Sales"</span>: <span class="nm">84</span>, <span class="jk">"Retail &amp; Hospitality"</span>: <span class="nm">26</span>, … },
+  <span class="jk">"remoteJobs"</span>: <span class="nm">63</span>,
+  <span class="jk">"toolsMentioned"</span>: [{ <span class="jk">"tool"</span>: <span class="st">"Salesforce"</span>, <span class="jk">"jobs"</span>: <span class="nm">197</span> }, …],
+  <span class="jk">"matchedJobs"</span>: [{
+    <span class="jk">"title"</span>: <span class="st">"Account Manager, SMB"</span>,
+    <span class="jk">"location"</span>: <span class="st">"Pittsburgh, PA"</span>,
+    <span class="jk">"postedAt"</span>: <span class="st">"2026-12-17T18:52:47Z"</span>,
+    <span class="jk">"url"</span>: <span class="st">"https://careers.toasttab.com/jobs?gh_jid=8499119"</span>
+  }, …]
+}</pre>
+</div>
+<p class="scope-note">Real response from December 17, 2026, shortened. Filters: <code>team</code>, <code>tool</code>, <code>title</code>, <code>location</code>, <code>ats</code>, <code>days</code>, <code>minJobs</code>, <code>limit</code>, <code>offset</code>.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band toned"><div class="w">
+<div class="sec-head">
+<h2>Signals you can pull</h2>
+<p class="lead">Four common ones. Any filter combines with any other.</p>
+</div>
+<div class="host-list">
+<article class="host-sec" id="sales">
+<div class="host-meta">
+<h2>Companies building a sales team</h2>
+<span class="host-where">team=Sales</span>
+<p>Companies adding sales reps are about to buy sales tools, training, data and recruiting help. Sort is by matching jobs, most first.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">New sales jobs in 30 days, 5 or more</span><button class="copy" type="button" data-copy-from="#c-sales">Copy</button></div>
+<pre id="c-sales">GET /v1/companies?team=Sales&amp;days=30&amp;minJobs=5
+
+<span class="cm"># Dec 17: SpaceX 168, Toast 84, Cloudflare 83, Airwallex 71 new sales jobs</span></pre>
+</div>
+</article>
+
+<article class="host-sec" id="ai">
+<div class="host-meta">
+<h2>Companies hiring for AI</h2>
+<span class="host-where">team=Data &amp; AI</span>
+<p>Teams hiring machine learning engineers and data scientists need GPUs, data tooling, labelling and contractors.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">New Data &amp; AI jobs in 30 days</span><button class="copy" type="button" data-copy-from="#c-ai">Copy</button></div>
+<pre id="c-ai">GET /v1/companies?team=Data %26 AI&amp;days=30&amp;minJobs=3
+
+<span class="cm"># Dec 17: OpenAI 43, Capco 36, Anthropic 35, Anduril 30 new Data &amp; AI jobs</span></pre>
+</div>
+</article>
+
+<article class="host-sec" id="tool">
+<div class="host-meta">
+<h2>Companies using a tool</h2>
+<span class="host-where">tool=HubSpot</span>
+<p>A job ad that asks for HubSpot, Snowflake or NetSuite experience tells you what the company runs. Find its customers, or a rival’s customers, hiring right now.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">Companies naming HubSpot in new ads</span><button class="copy" type="button" data-copy-from="#c-tool">Copy</button></div>
+<pre id="c-tool">GET /v1/companies?tool=HubSpot&amp;days=30
+
+<span class="cm"># 1,838 companies name HubSpot in open ads; Snowflake 1,141; Databricks 817</span></pre>
+</div>
+</article>
+
+<article class="host-sec" id="country">
+<div class="host-meta">
+<h2>Companies hiring in one country</h2>
+<span class="host-where">location=Germany</span>
+<p>Combine any signal with a country or city to match your sales territory.</p>
+</div>
+<div class="code">
+<div class="cardbar"><span class="cardbar-title">Sales hiring in Germany</span><button class="copy" type="button" data-copy-from="#c-country">Copy</button></div>
+<pre id="c-country">GET /v1/companies?team=Sales&amp;location=Germany&amp;days=30
+
+<span class="cm"># Germany has 25,000+ open jobs in the index</span></pre>
+</div>
+</article>
+</div>
+</div></section>
+
+<section class="band" id="faq"><div class="w faq-layout">
+<h2>Questions</h2>
+<div class="faq">
+<div><h3>What counts as a hiring signal?</h3><p>A company posting new jobs. For each company we count open jobs, jobs posted in the last 7 and 30 days, new jobs per team, remote jobs, the countries it hires in and the tools named in its ads. You choose the filter: a team, a tool, a job title or a country.</p></div>
+<div><h3>Can I see the jobs behind a signal?</h3><p>Yes. Every company comes back with its matching jobs and links to the postings on its own careers page, so you can check the signal and quote the job in your outreach.</p></div>
+<div><h3>How are tools found?</h3><p>From the text of the job ads. If a company asks for Salesforce experience in 197 ads, it shows Salesforce with 197. It is what the company says it uses, with the ads to prove it, not a guess from website trackers.</p></div>
+<div><h3>How fresh is it?</h3><p>Every company’s job board is read again every weekday. New jobs show up the next morning and closed jobs drop out.</p></div>
+<div><h3>What does it cost?</h3><p>Five credits per company returned. The free plan has 250 credits a month; Pro is $15 for 5,000 credits, which is 1,000 companies. Searches that find nothing cost nothing.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="w">
+<span class="foot-id"><svg viewBox="4 15.5 56 33" aria-hidden="true"><mask id="sbm-f"><rect x="0" y="0" width="64" height="64" fill="#fff"/><circle cx="32" cy="48.5" r="20.5" fill="#000"/></mask><g mask="url(#sbm-f)"><rect x="4" y="15.5" width="56" height="6.75" fill="var(--accent)"/><rect x="4" y="24.25" width="56" height="6.75" fill="currentColor"/><rect x="4" y="33" width="56" height="6.75" fill="currentColor"/><rect x="4" y="41.75" width="56" height="6.75" fill="currentColor"/></g></svg><span>Stonebridge API. Not affiliated with YouTube or Google.</span></span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/fix/">Fixes</a><a href="/deploy/">Deploy</a><a href="/jobs/">Jobs API</a><a href="https://github.com/stonebridgeapi/stonebridgeapi">GitHub</a><a href="https://pypi.org/project/stonebridgeapi/">PyPI</a><a href="https://www.npmjs.com/package/stonebridgeapi">npm</a><a href="https://apify.com/stonebridgeapi/youtube-transcript-api">Apify</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a></nav>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash = b => {
+  if (!b.dataset.label) b.dataset.label = b.textContent;
+  clearTimeout(b._t);
+  b.textContent = 'Copied';
+  b.classList.add('copied');
+  b._t = setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove('copied'); }, 1600);
+};
+async function copyText(text, b) {
+  try { await navigator.clipboard.writeText(text); flash(b); }
+  catch { b.textContent = 'Select it'; }
+}
+document.querySelectorAll('.inst').forEach(box => {
+  const code = box.querySelector('code');
+  box.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+    box.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === btn));
+    code.textContent = btn.dataset.cmd;
+  }));
+});
+document.querySelectorAll('[data-copy-from]').forEach(b => b.addEventListener('click', () => copyText(document.querySelector(b.dataset.copyFrom).textContent.trim(), b)));
+document.querySelectorAll('[data-copy-panel]').forEach(b => b.addEventListener('click', () => {
+  const panel = b.closest('.card, .code').querySelector('[role=tabpanel]:not([hidden])');
+  copyText(panel.textContent.trim(), b);
+}));
+document.querySelectorAll('[role=tablist]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+    });
+  });
+});
+const topBar = document.querySelector('.top');
+if (topBar && !reduce) {
+  let tick = false;
+  const sync = () => {
+    tick = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0) topBar.style.setProperty('--scroll', Math.min(1, Math.max(0, scrollY / max)).toFixed(4));
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+  sync();
+}
+}
+</script>
+</body>
+</html>
