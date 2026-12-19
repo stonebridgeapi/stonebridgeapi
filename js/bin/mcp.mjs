@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Stonebridge MCP server: YouTube transcripts, search, comments, video and channel details as MCP tools, over stdio. No dependencies.
+// Stonebridge MCP server: YouTube transcripts, search, comments, video and channel details, plus jobs from company career sites,
+// as MCP tools over stdio. No dependencies.
 //   npx -y stonebridgeapi mcp          (or: npx -y -p stonebridgeapi stonebridgeapi-mcp)
-// Needs APIFY_TOKEN in the environment. Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
+// YouTube tools need APIFY_TOKEN in the environment, job tools need RAPIDAPI_KEY. Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
 // Only protocol messages go to stdout; logs go to stderr.
 import {
   getTranscripts, searchVideos, getComments, getVideoDetails, getChannels, getChannelTranscripts,
-  AuthenticationError, StonebridgeError, VERSION,
+  searchJobs, getHiringCompanies, AuthenticationError, StonebridgeError, VERSION,
 } from '../dist/index.mjs';
 
 // Anything that calls console.log must not corrupt the protocol stream.
@@ -18,6 +19,8 @@ const MAX_SEARCH = 50;
 const MAX_COMMENTS = 500;
 const MAX_CHANNEL = 25;
 const MAX_LATEST = 30;
+const MAX_JOBS = 50;
+const MAX_COMPANIES = 25;
 // Multi-video answers share one budget so they stay under MCP clients' output limits
 // (Claude Code's default is 25,000 tokens). One video on its own is never cut.
 const OUTPUT_BUDGET = 64_000;
@@ -53,6 +56,15 @@ const TRANSLATE_PROP = {
       'Captions the video already has in that language are used first. Omit it when you only need to read or summarize the video: ' +
       'you can read the original yourself. Use it for translated subtitles (with format "srt" or "vtt") or a translated text to save or share.',
   },
+};
+
+const JOB_FILTERS = {
+  team: {
+    type: 'string',
+    description: 'Teams, separated by commas, from: Sales, Marketing, Customer Support, Engineering, Data & AI, Product, Design, Security, Finance & Legal, People, Operations, Consulting & Strategy, Healthcare, Retail & Hospitality, Education, Trades & Field, Other.',
+  },
+  tool: { type: 'string', description: 'Software named in the job ad, separated by commas; any one of them matches. E.g. "Salesforce, HubSpot".' },
+  ats: { type: 'string', description: 'Only these job platforms, separated by commas: greenhouse, lever, ashby, recruitee, personio, teamtailor, pinpoint, gem.' },
 };
 
 const TOOLS = [
@@ -196,6 +208,54 @@ const TOOLS = [
       required: ['channel'],
     },
     annotations: { title: 'Get transcripts from a YouTube channel', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'search_jobs',
+    title: 'Search jobs',
+    description:
+      'Search 350,000+ open jobs at 16,000+ companies, read from the companies\' own career sites (Greenhouse, Lever, Ashby, Recruitee, ' +
+      'Personio, Teamtailor, Pinpoint, Gem). Newest first, with location, pay when the company publishes it, the tools the ad names, ' +
+      'and a link to the company\'s own posting. Use it to find jobs by title, country, team, tool or company. ' +
+      'For one row per company instead, use find_companies_hiring.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Words in the job title, separated by commas; any one of them matches. E.g. "data engineer, analytics engineer".' },
+        exclude: { type: 'string', description: 'Leave out titles with these words, separated by commas.' },
+        location: { type: 'string', description: 'Countries or cities, separated by commas. Write countries in full, e.g. "United States".' },
+        ...JOB_FILTERS,
+        company: { type: 'string', description: 'Only these companies, separated by commas.' },
+        days: { type: 'integer', minimum: 1, maximum: 365, description: 'Only jobs posted in the last N days.' },
+        remote_only: { type: 'boolean', default: false },
+        with_salary_only: { type: 'boolean', default: false, description: 'Only jobs where the company published the pay.' },
+        max_per_company: { type: 'integer', minimum: 1, maximum: 1000, description: 'At most this many jobs from one company, for a wider mix.' },
+        include_descriptions: { type: 'boolean', default: false, description: 'Also return each job\'s full ad (long ones are shortened so the whole answer fits).' },
+        max_results: { type: 'integer', minimum: 1, maximum: MAX_JOBS, default: 10, description: `How many jobs to return (1 to ${MAX_JOBS}). Each uses one credit.` },
+        offset: { type: 'integer', minimum: 0, default: 0, description: 'Skip this many, to get the next page.' },
+      },
+    },
+    annotations: { title: 'Search jobs', readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'find_companies_hiring',
+    title: 'Find companies hiring',
+    description:
+      'Find companies that are hiring for a team, role, tool or country right now, one block per company: matching jobs with links, ' +
+      'all open jobs, new jobs in 7 and 30 days, which teams are growing, and the software named in its job ads. ' +
+      'Use it for sales prospecting, market research, or to see who is growing a team. Counts come from 16,000+ companies\' own career sites.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Words in the job title, separated by commas, e.g. "SDR, RevOps".' },
+        ...JOB_FILTERS,
+        location: { type: 'string', description: 'Countries or cities, separated by commas. Write countries in full, e.g. "Germany".' },
+        days: { type: 'integer', minimum: 1, maximum: 365, default: 30, description: 'Count jobs posted in the last N days.' },
+        min_jobs: { type: 'integer', minimum: 1, default: 1, description: 'Only companies with at least this many matching jobs.' },
+        max_results: { type: 'integer', minimum: 1, maximum: MAX_COMPANIES, default: 10, description: `How many companies to return (1 to ${MAX_COMPANIES}). Each uses five credits.` },
+        offset: { type: 'integer', minimum: 0, default: 0, description: 'Skip this many, to get the next page.' },
+      },
+    },
+    annotations: { title: 'Find companies hiring', readOnlyHint: true, openWorldHint: true },
   },
 ];
 
@@ -462,10 +522,80 @@ async function channelTool(args) {
   return text([`${ok} of ${results.length} videos from ${channel} have transcripts.`, ...blocks].join('\n\n'), ok === 0);
 }
 
+// ---------- jobs ----------
+
+const yes = (v) => v === true || v === 'true';
+const words = (v) => (typeof v === 'string' || Array.isArray(v) ? v : undefined);
+
+async function jobsGuarded(fn) {
+  try {
+    return { results: await fn() };
+  } catch (e) {
+    if (e instanceof AuthenticationError) return { error: text(`${e.message} For this MCP server, put it in the "env" block of the client config, then restart the client.`, true) };
+    if (e instanceof StonebridgeError) return { error: text(e.message, true) };
+    throw e;
+  }
+}
+
+function pay(j) {
+  if (j.salaryMin == null && j.salaryMax == null) return null;
+  const range = [j.salaryMin, j.salaryMax].filter((n) => n != null).map((n) => num(Number(n)));
+  const per = j.salaryPeriod ? ` per ${String(j.salaryPeriod).replace(/^1\s+/, '').toLowerCase()}` : '';
+  return `${[...new Set(range)].join(' to ')} ${j.salaryCurrency ?? ''}`.trim() + per;
+}
+const day = (d) => (d ? String(d).slice(0, 10) : null);
+const counts = (o, n) => Object.entries(o ?? {}).slice(0, n).map(([k, v]) => `${k} ${num(v)}`).join(', ');
+
+async function jobsTool(args) {
+  const withText = yes(args.include_descriptions);
+  const offset = clampInt(args.offset, 0, 20000, 0);
+  const { results, error } = await jobsGuarded(() => searchJobs({
+    title: words(args.title), exclude: words(args.exclude), location: words(args.location), team: words(args.team), tool: words(args.tool),
+    ats: words(args.ats), company: words(args.company), days: args.days == null ? undefined : clampInt(args.days, 1, 365, 30),
+    remote: yes(args.remote_only) || undefined, salary: yes(args.with_salary_only) || undefined,
+    perCompany: args.max_per_company == null ? undefined : clampInt(args.max_per_company, 1, 1000, 1),
+    description: withText, limit: clampInt(args.max_results, 1, MAX_JOBS, 10), offset: offset || undefined,
+  }));
+  if (error) return error;
+  if (!results.length) return text('No open jobs match. Try fewer filters, a wider location or more days.');
+  const max = Math.max(1_000, Math.floor(OUTPUT_BUDGET / results.length));
+  const blocks = results.map((j, i) => {
+    const meta = [j.location || (j.countries ?? []).join(', '), j.remote ? 'remote' : null, pay(j), j.postedAt ? `posted ${day(j.postedAt)}` : null].filter(Boolean).join(' · ');
+    let b = `${offset + i + 1}. ${j.title} at ${j.company}\n   ${meta}\n   ${j.url}`;
+    if (j.tools?.length) b += `\n   Tools named: ${j.tools.join(', ')}`;
+    if (withText && j.description) b += `\n   ${j.description.length > max ? `${j.description.slice(0, max)}\n   [shortened; the full ad is at the link]` : j.description}`;
+    return b;
+  });
+  return text([`${results.length} ${results.length === 1 ? "job" : "jobs"}, newest first:`, ...blocks].join('\n\n'));
+}
+
+async function companiesTool(args) {
+  const offset = clampInt(args.offset, 0, 20000, 0);
+  const days = clampInt(args.days, 1, 365, 30);
+  const { results, error } = await jobsGuarded(() => getHiringCompanies({
+    title: words(args.title), team: words(args.team), tool: words(args.tool), ats: words(args.ats), location: words(args.location),
+    days, minJobs: args.min_jobs == null ? undefined : clampInt(args.min_jobs, 1, 1000, 1),
+    limit: clampInt(args.max_results, 1, MAX_COMPANIES, 10), offset: offset || undefined,
+  }));
+  if (error) return error;
+  if (!results.length) return text('No companies match. Try fewer filters, a wider location or more days.');
+  const blocks = results.map((c, i) => {
+    const lines = [`## ${offset + i + 1}. ${c.company}${c.website ? ` (${c.website})` : ''}`,
+      `Matching jobs posted in the last ${days} days: ${num(c.matchingJobs)}`,
+      `All open jobs: ${num(c.openJobs)} (${num(c.newJobs7d)} new in 7 days, ${num(c.newJobs30d)} in 30)`];
+    if (Object.keys(c.newTeams30d ?? {}).length) lines.push(`New jobs by team, 30 days: ${counts(c.newTeams30d, 5)}`);
+    if (c.toolsMentioned?.length) lines.push(`Tools named in its ads: ${c.toolsMentioned.slice(0, 8).map((t) => `${t.tool} ${num(t.jobs)}`).join(', ')}`);
+    if (c.countries?.length) lines.push(`Countries: ${c.countries.slice(0, 8).join(', ')}`);
+    for (const j of (c.matchedJobs ?? []).slice(0, 5)) lines.push(`- ${[j.title, j.location, day(j.postedAt)].filter(Boolean).join(' · ')}\n  ${j.url}`);
+    return lines.join('\n');
+  });
+  return text([`${results.length} ${results.length === 1 ? "company" : "companies"}, most matching jobs first:`, ...blocks].join('\n\n'));
+}
+
 const HANDLERS = {
   get_youtube_transcript: getOne, get_youtube_transcripts: getMany, search_youtube: searchTool,
   get_youtube_comments: commentsTool, get_youtube_video_details: detailsTool, get_youtube_channel_details: channelDetailsTool,
-  get_youtube_channel_transcripts: channelTool,
+  get_youtube_channel_transcripts: channelTool, search_jobs: jobsTool, find_companies_hiring: companiesTool,
 };
 
 // ---------- JSON-RPC over stdio ----------
@@ -485,13 +615,14 @@ async function dispatch(method, params) {
       return {
         protocolVersion: SUPPORTED_PROTOCOLS.includes(asked) ? asked : DEFAULT_PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'stonebridgeapi', title: 'Stonebridge YouTube', version: VERSION },
+        serverInfo: { name: 'stonebridgeapi', title: 'Stonebridge', version: VERSION },
         instructions: 'YouTube tools that work where fetching youtube.com directly is blocked. ' +
           'What a video says: get_youtube_transcript (one) or get_youtube_transcripts (up to 50). ' +
           'Find videos on a topic: search_youtube (set include_transcripts to read them too). ' +
           'What viewers say: get_youtube_comments. Views, likes, dates, descriptions: get_youtube_video_details. ' +
           'Subscribers, total views and links of a channel, or channels on a topic: get_youtube_channel_details. ' +
-          'What a channel covers: get_youtube_channel_transcripts.',
+          'What a channel covers: get_youtube_channel_transcripts. ' +
+          'Open jobs from company career sites: search_jobs. Which companies are hiring for a team, tool or country: find_companies_hiring.',
       };
     }
     case 'ping':

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenhouse Jobs API: search 173,818 jobs from 5,023 companies at once</title>
-<meta name="description" content="Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed every weekday. 250 jobs a month free.">
+<meta name="description" content="Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed three times a week. 1,000 jobs a month free.">
 <link rel="canonical" href="https://stonebridgeapi.com/jobs/greenhouse/">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cstyle%3E.s%7Bfill:%23121110%7D.d%7Bfill:%23c93b1d%7D%40media(prefers-color-scheme:dark)%7B.s%7Bfill:%23f3f0ea%7D.d%7Bfill:%23f05a38%7D%7D%3C/style%3E%3Cmask%20id='m'%3E%3Crect%20width='64'%20height='64'%20fill='%23fff'/%3E%3Ccircle%20cx='32'%20cy='54'%20r='19'%20fill='%23000'/%3E%3C/mask%3E%3Cg%20mask='url(%23m)'%3E%3Crect%20class='d'%20x='2'%20y='10'%20width='60'%20height='11'/%3E%3Crect%20class='s'%20x='2'%20y='25'%20width='60'%20height='12'/%3E%3Crect%20class='s'%20x='2'%20y='41'%20width='60'%20height='13'/%3E%3C/g%3E%3C/svg%3E">
 <meta property="og:title" content="Greenhouse Jobs API: search 173,818 jobs from 5,023 companies at once">
-<meta property="og:description" content="Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed every weekday. 250 jobs a month free.">
+<meta property="og:description" content="Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed three times a week. 1,000 jobs a month free.">
 <meta property="og:url" content="https://stonebridgeapi.com/jobs/greenhouse/">
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Greenhouse Jobs API: search 173,818 jobs from 5,023 companies at once",
-  "description": "Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed every weekday. 250 jobs a month free.",
+  "description": "Greenhouse has a public job board endpoint, but it returns one company at a time. Search open jobs from 5,023 companies on Greenhouse in one call, with filters, refreshed three times a week. 1,000 jobs a month free.",
   "url": "https://stonebridgeapi.com/jobs/greenhouse/",
   "dateModified": "2026-12-18",
   "author": {
@@ -114,7 +114,7 @@
       "name": "How fresh are the jobs?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every board is read again every weekday. New jobs appear on the next refresh and closed jobs drop out. Each job keeps the link to the company's own posting."
+        "text": "Every board is read again every Monday, Wednesday and Friday. New jobs appear on the next refresh and closed jobs drop out. Each job keeps the link to the company's own posting."
       }
     },
     {
@@ -122,7 +122,7 @@
       "name": "What does it cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "250 jobs a month free on RapidAPI, then $15 for 5,000. One job returned is one credit. Searches with no results and errors cost nothing."
+        "text": "1,000 jobs a month free on RapidAPI, then $15 for 15,000. One job returned is one credit. Searches with no results and errors cost nothing."
       }
     }
   ]
@@ -143,7 +143,7 @@
 <section class="doc-hero"><div class="w">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/jobs/">Jobs API</a><span class="sep">/</span><span aria-current="page">Greenhouse</span></nav>
 <h1><span class="deckline">Greenhouse jobs API</span>: every company’s Greenhouse jobs in one search</h1>
-<p class="doc-lead">Greenhouse’s public job feed returns one company at a time, and only if you know its board name. We read 5,023 companies’ Greenhouse boards every weekday, so you can search all 173,818 of their open jobs with one request.</p>
+<p class="doc-lead">Greenhouse’s public job feed returns one company at a time, and only if you know its board name. We read 5,023 companies’ Greenhouse boards three times a week, so you can search all 173,818 of their open jobs with one request.</p>
 
 <div class="fix-grid">
 <div class="fix-diag">
@@ -158,7 +158,7 @@
 <a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a>
 <a class="sec-link" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/playground/searchJobs">Try it in the browser</a>
 </div>
-<p class="price-line"><strong>250 jobs a month free.</strong> Then from $15 for 5,000. Empty searches cost nothing.</p>
+<p class="price-line"><strong>1,000 jobs a month free.</strong> Then from $15 for 15,000. Empty searches cost nothing.</p>
 </div>
 
 <div class="fix-code">
@@ -203,8 +203,8 @@ curl <span class="st">"https://boards-api.greenhouse.io/v1/boards/stripe/jobs?co
 <div><h3>Does Greenhouse have a public jobs API?</h3><p>Yes. Each company on Greenhouse has a public JSON feed of its open jobs at <code>https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true</code>. No key is needed, but it covers one company per request and you need that company’s board name.</p></div>
 <div><h3>How do I find a company’s Greenhouse board name?</h3><p>The board name is in the company’s careers links: <code>job-boards.greenhouse.io/stripe</code> or <code>boards.greenhouse.io/stripe</code>. Some companies hide it behind their own careers page; open any job and look for <code>gh_jid</code> or a greenhouse.io link.</p></div>
 <div><h3>How do I search Greenhouse jobs across many companies?</h3><p>Call <code>/v1/jobs?ats=greenhouse</code> on our API with any filters: title, location, days, remote, team, tool or company. It searches 173,818 open jobs from 5,023 companies on Greenhouse in one request, newest first.</p></div>
-<div><h3>How fresh are the jobs?</h3><p>Every board is read again every weekday. New jobs appear on the next refresh and closed jobs drop out. Each job keeps the link to the company’s own posting.</p></div>
-<div><h3>What does it cost?</h3><p>250 jobs a month free on RapidAPI, then $15 for 5,000. One job returned is one credit. Searches with no results and errors cost nothing.</p></div>
+<div><h3>How fresh are the jobs?</h3><p>Every board is read again every Monday, Wednesday and Friday. New jobs appear on the next refresh and closed jobs drop out. Each job keeps the link to the company’s own posting.</p></div>
+<div><h3>What does it cost?</h3><p>1,000 jobs a month free on RapidAPI, then $15 for 15,000. One job returned is one credit. Searches with no results and errors cost nothing.</p></div>
 </div>
 </div></section>
 

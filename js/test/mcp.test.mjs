@@ -54,6 +54,13 @@ const RUN_ITEMS = {
   ],
 };
 
+const JOB = { id: 'ashby:x:1', ats: 'ashby', board: 'x', title: 'Account Executive', company: 'Gen Digital', website: null, team: 'Sales', location: 'Tempe, AZ',
+  countries: ['United States'], remote: true, postedAt: '2026-12-18T00:52:29Z', url: 'https://jobs.ashbyhq.com/x/1', salaryMin: 135000, salaryMax: 150000,
+  salaryCurrency: 'USD', salaryPeriod: '1 YEAR', tools: ['Salesforce'], description: 'Sell things.' };
+const COMPANY = { company: 'Toast', website: 'toasttab.com', matchingJobs: 75, openJobs: 304, newJobs7d: 83, newJobs30d: 149, newTeams30d: { Sales: 83, Engineering: 19 },
+  toolsMentioned: [{ tool: 'Salesforce', jobs: 199 }], countries: ['United States'], matchedJobs: [{ title: 'Account Manager, SMB', location: 'Pittsburgh, PA', postedAt: '2026-12-17T18:52:47Z', url: 'https://careers.toasttab.com/jobs?gh_jid=1' }] };
+const jobCalls = [];
+
 const calls = [];
 let server, base;
 
@@ -63,6 +70,17 @@ before(async () => {
     req.on('data', (c) => (raw += c));
     req.on('end', () => {
       const body = JSON.parse(raw || '{}');
+      if (req.url.startsWith('/jobs-api/')) { // stands in for the jobs API on RapidAPI
+        const u = new URL(req.url, 'http://x');
+        jobCalls.push({ path: u.pathname.replace('/jobs-api', ''), query: Object.fromEntries(u.searchParams), host: req.headers['x-rapidapi-host'] });
+        res.setHeader('Content-Type', 'application/json');
+        const status = { 'test-rapid': 200, 'used-up': 429 }[req.headers['x-rapidapi-key']] ?? 403;
+        res.statusCode = status;
+        if (status === 403) return res.end(JSON.stringify({ message: 'You are not subscribed to this API.' }));
+        if (status === 429) return res.end(JSON.stringify({ message: 'You have exceeded the MONTHLY quota for Credits on your current plan, BASIC.' }));
+        const items = u.searchParams.get('title') === 'nothing' ? [] : [u.pathname.endsWith('/companies') ? COMPANY : JOB];
+        return res.end(JSON.stringify({ count: items.length, items }));
+      }
       calls.push({ method: req.method, url: req.url, auth: req.headers.authorization, body });
       res.setHeader('Content-Type', 'application/json');
       if (req.headers.authorization !== 'Bearer test-token') {
@@ -93,8 +111,10 @@ after(() => {
 });
 
 /** Starts the server process; returns { request, notify, close, stdoutLines }. */
-function startServer({ token = 'test-token', script = MCP, args = [] } = {}) {
-  const env = { ...process.env, STONEBRIDGE_API_BASE: base };
+function startServer({ token = 'test-token', rapid = 'test-rapid', script = MCP, args = [] } = {}) {
+  const env = { ...process.env, STONEBRIDGE_API_BASE: base, STONEBRIDGE_JOBS_API_BASE: base.replace('/v2', '/jobs-api') };
+  delete env.RAPIDAPI_KEY;
+  if (rapid) env.RAPIDAPI_KEY = rapid;
   for (const k of ['STONEBRIDGE_API_TOKEN', 'APIFY_TOKEN', 'APIFY_API_TOKEN']) delete env[k];
   if (token) env.APIFY_TOKEN = token;
   const child = spawn(process.execPath, [script, ...args], { env, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -169,7 +189,7 @@ test('tools/list describes every tool', async () => {
   const { result } = await s.request('tools/list');
   const names = result.tools.map((t) => t.name);
   assert.deepEqual(names, ['get_youtube_transcript', 'get_youtube_transcripts', 'search_youtube', 'get_youtube_comments',
-    'get_youtube_video_details', 'get_youtube_channel_details', 'get_youtube_channel_transcripts']);
+    'get_youtube_video_details', 'get_youtube_channel_details', 'get_youtube_channel_transcripts', 'search_jobs', 'find_companies_hiring']);
   for (const t of result.tools) assert.equal(t.annotations.readOnlyHint, true, t.name);
   const one = result.tools[0];
   assert.deepEqual(one.inputSchema.required, ['video']);
@@ -338,4 +358,46 @@ test('multi-video answers share one output budget', async () => {
   assert.equal((out.match(/\[cut at 16,000 characters to fit; call get_youtube_transcript/g) || []).length, 4);
   RUN_ITEMS['youtube-channel-transcripts'] = [OK, NO_CAPS];
   await s.close();
+});
+
+test('search_jobs', async () => {
+  const { s } = await initialized({ token: null }); // job tools do not need an Apify token
+  jobCalls.length = 0;
+  const call = async (args) => (await s.request('tools/call', { name: 'search_jobs', arguments: args })).result;
+  const r = await call({ title: 'account executive', location: 'United States', team: 'Sales', tool: 'Salesforce', days: 7, remote_only: true, with_salary_only: true, max_results: 999 });
+  assert.equal(r.isError, undefined);
+  assert.deepEqual(jobCalls[0], { path: '/v1/jobs', host: 'career-site-jobs-api6.p.rapidapi.com', query: {
+    title: 'account executive', location: 'United States', team: 'Sales', tool: 'Salesforce', days: '7', remote: 'true', salary: 'true', description: 'false', limit: '50' } });
+  assert.match(r.content[0].text, /^1 job, newest first:\n\n1\. Account Executive at Gen Digital\n   Tempe, AZ · remote · 135,000 to 150,000 USD per year · posted 2026-12-18\n   https:\/\/jobs\.ashbyhq\.com\/x\/1\n   Tools named: Salesforce/);
+  assert.doesNotMatch(r.content[0].text, /Sell things/);
+  assert.match((await call({ include_descriptions: true, offset: 10 })).content[0].text, /11\. Account Executive[\s\S]*Sell things\./);
+  assert.deepEqual(jobCalls[1].query, { description: 'true', limit: '10', offset: '10' });
+  const none = await call({ title: 'nothing' });
+  assert.equal(none.isError, undefined);
+  assert.match(none.content[0].text, /^No open jobs match/);
+  await s.close();
+});
+
+test('find_companies_hiring', async () => {
+  const { s } = await initialized();
+  jobCalls.length = 0;
+  const r = await s.request('tools/call', { name: 'find_companies_hiring', arguments: { team: 'Sales', tool: 'Salesforce', min_jobs: 3, max_results: 99 } });
+  assert.deepEqual(jobCalls[0].query, { team: 'Sales', tool: 'Salesforce', days: '30', minJobs: '3', limit: '25' });
+  const out = r.result.content[0].text;
+  assert.match(out, /## 1\. Toast \(toasttab\.com\)\nMatching jobs posted in the last 30 days: 75\nAll open jobs: 304 \(83 new in 7 days, 149 in 30\)/);
+  assert.match(out, /New jobs by team, 30 days: Sales 83, Engineering 19\nTools named in its ads: Salesforce 199/);
+  assert.match(out, /- Account Manager, SMB · Pittsburgh, PA · 2026-12-17\n  https:\/\/careers\.toasttab\.com/);
+  await s.close();
+});
+
+test('job tools explain a missing key, a refused key and a used-up plan', async () => {
+  for (const [rapid, want] of [[null, /No RapidAPI key found[\s\S]*career-site-jobs-api6\/pricing[\s\S]*RAPIDAPI_KEY/], ['wrong', /HTTP 403[\s\S]*not subscribed/], ['used-up', /HTTP 429[\s\S]*exceeded the MONTHLY quota/]]) {
+    const { s } = await initialized({ rapid });
+    jobCalls.length = 0;
+    const r = await s.request('tools/call', { name: 'search_jobs', arguments: {} });
+    assert.equal(r.result.isError, true);
+    assert.match(r.result.content[0].text, want);
+    assert.equal(jobCalls.length, rapid ? 1 : 0);
+    await s.close();
+  }
 });

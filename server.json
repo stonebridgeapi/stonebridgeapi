@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.stonebridgeapi/youtube-transcript",
-  "title": "YouTube Transcripts, Search & Comments (Stonebridge)",
-  "description": "YouTube transcripts, search, comments, video and channel details from any server. No proxies.",
-  "version": "0.5.0",
+  "title": "YouTube Transcripts, Search & Jobs (Stonebridge)",
+  "description": "YouTube transcripts, search, comments and channels, plus open jobs from company career sites.",
+  "version": "0.6.0",
   "websiteUrl": "https://stonebridgeapi.com",
   "repository": {
     "url": "https://github.com/stonebridgeapi/stonebridgeapi",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "stonebridgeapi",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "runtimeHint": "npx",
       "runtimeArguments": [
         {
@@ -35,10 +35,17 @@
       "environmentVariables": [
         {
           "name": "APIFY_TOKEN",
-          "description": "Apify API token. Free account: https://console.apify.com/settings/integrations. Billed per result: transcripts $2/1,000, search $1.50/1,000, comments $1/1,000, video details $1.50/1,000, channels $1/1,000.",
-          "isRequired": true,
+          "description": "For the YouTube tools. Apify API token. Free account: https://console.apify.com/settings/integrations. Billed per result: transcripts $2/1,000, search $1.50/1,000, comments $1/1,000, video details $1.50/1,000, channels $1/1,000.",
+          "isRequired": false,
           "isSecret": true,
           "placeholder": "apify_api_..."
+        },
+        {
+          "name": "RAPIDAPI_KEY",
+          "description": "For the job tools. RapidAPI key, free plan with 1,000 jobs a month: https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing",
+          "isRequired": false,
+          "isSecret": true,
+          "placeholder": "your RapidAPI key"
         }
       ]
     }

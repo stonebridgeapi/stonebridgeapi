@@ -157,6 +157,23 @@ YouTube sometimes refuses comment and video-details requests (HTTP 403). Those l
 
 `getChannels` also takes video links (you get the video's channel). `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `null` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
 
+## Jobs from company career sites
+
+350,000+ open jobs at 16,000+ companies, read from the companies' own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed three times a week.
+
+```js
+import { searchJobs, getHiringCompanies } from 'stonebridgeapi';
+
+// Needs RAPIDAPI_KEY. 1,000 jobs a month are free: https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing
+const jobs = await searchJobs({ title: 'data engineer', location: 'Germany', days: 7, limit: 20 });
+console.log(jobs[0].title, jobs[0].company, jobs[0].url);
+
+const companies = await getHiringCompanies({ team: 'Sales', tool: 'Salesforce', location: 'United States', limit: 10 });
+console.log(companies[0].company, companies[0].newJobs30d);
+```
+
+One job is one credit and one company is five. Searches that find nothing cost nothing. Every filter: https://stonebridgeapi.com/jobs/
+
 ## Use as an MCP server
 
 Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working where direct YouTube scraping gets blocked:
@@ -170,6 +187,8 @@ Give Claude, Cursor, VS Code or any MCP client YouTube tools that keep working w
 | `get_youtube_video_details` | Exact views and likes, comment count, date, length, description, subscribers; also for a whole channel |
 | `get_youtube_channel_details` | Subscribers (rounded as YouTube shows them), exact total views and video count, join date, country, About links, business email yes/no; or find channels by keyword |
 | `get_youtube_channel_transcripts` | Transcripts of a channel's or playlist's newest videos |
+| `search_jobs` | Open jobs from 16,000+ company career sites by title, country, team, tool or pay, each linked to the company's own posting |
+| `find_companies_hiring` | Companies hiring for a team, tool or country, with new jobs in 7 and 30 days and the tools their ads name |
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
 
@@ -193,7 +212,7 @@ Claude Code:
 claude mcp add youtube-transcript -e APIFY_TOKEN=apify_api_... -- npx -y stonebridgeapi mcp
 ```
 
-`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. Get your token at https://console.apify.com/settings/integrations.
+`npx -y -p stonebridgeapi stonebridgeapi-mcp` starts the same server. The YouTube tools use `APIFY_TOKEN`: get it at https://console.apify.com/settings/integrations. The two job tools use `RAPIDAPI_KEY`: subscribe to the [free plan](https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing) (1,000 jobs a month) and add the key to the same `env` block. You only need the key for the tools you use.
 
 No install at all: use the hosted Apify MCP server with the Actors as tools, `https://mcp.apify.com?tools=stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-channel-scraper,stonebridgeapi/youtube-channel-transcripts` (sign in with Apify, or send `Authorization: Bearer <APIFY_TOKEN>`).
 

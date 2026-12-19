@@ -114,7 +114,7 @@
       "name": "How fresh is it?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Every company's job board is read again every weekday. New jobs show up the next morning and closed jobs drop out."
+        "text": "Every company's job board is read again every Monday, Wednesday and Friday. New jobs show up on the next refresh and closed jobs drop out."
       }
     },
     {
@@ -122,7 +122,7 @@
       "name": "What does it cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Five credits per company returned. The free plan has 250 credits a month; Pro is $15 for 5,000 credits, which is 1,000 companies. Searches that find nothing cost nothing."
+        "text": "Five credits per company returned. The free plan has 1,000 credits a month; Pro is $15 for 15,000 credits, which is 3,000 companies. Searches that find nothing cost nothing."
       }
     }
   ]
@@ -143,7 +143,7 @@
 <section class="doc-hero"><div class="w">
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/jobs/">Jobs API</a><span class="sep">/</span><span aria-current="page">Hiring signals</span></nav>
 <h1><span class="deckline">Hiring signals API</span>: which companies are adding jobs, by team, tool and country</h1>
-<p class="doc-lead">Every weekday we count new jobs at 16,000+ companies from their own careers pages. Ask for a team, a tool or a country and get the companies hiring for it, with new jobs in the last 7 and 30 days and links to the postings behind every number.</p>
+<p class="doc-lead">Three times a week we count new jobs at 16,000+ companies from their own careers pages. Ask for a team, a tool or a country and get the companies hiring for it, with new jobs in the last 7 and 30 days and links to the postings behind every number.</p>
 
 <div class="fix-grid">
 <div class="fix-diag">
@@ -158,7 +158,7 @@
 <a class="btn" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a>
 <a class="sec-link" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/playground/companiesHiring">Try it in the browser</a>
 </div>
-<p class="price-line"><strong>50 companies a month free.</strong> Pro: 1,000 companies for $15. Empty searches cost nothing.</p>
+<p class="price-line"><strong>200 companies a month free.</strong> Pro: 3,000 companies for $15. Empty searches cost nothing.</p>
 </div>
 
 <div class="fix-code">
@@ -267,8 +267,8 @@ curl -G <span class="st">"https://career-site-jobs-api6.p.rapidapi.com/v1/compan
 <div><h3>What counts as a hiring signal?</h3><p>A company posting new jobs. For each company we count open jobs, jobs posted in the last 7 and 30 days, new jobs per team, remote jobs, the countries it hires in and the tools named in its ads. You choose the filter: a team, a tool, a job title or a country.</p></div>
 <div><h3>Can I see the jobs behind a signal?</h3><p>Yes. Every company comes back with its matching jobs and links to the postings on its own careers page, so you can check the signal and quote the job in your outreach.</p></div>
 <div><h3>How are tools found?</h3><p>From the text of the job ads. If a company asks for Salesforce experience in 197 ads, it shows Salesforce with 197. It is what the company says it uses, with the ads to prove it, not a guess from website trackers.</p></div>
-<div><h3>How fresh is it?</h3><p>Every company’s job board is read again every weekday. New jobs show up the next morning and closed jobs drop out.</p></div>
-<div><h3>What does it cost?</h3><p>Five credits per company returned. The free plan has 250 credits a month; Pro is $15 for 5,000 credits, which is 1,000 companies. Searches that find nothing cost nothing.</p></div>
+<div><h3>How fresh is it?</h3><p>Every company’s job board is read again every Monday, Wednesday and Friday. New jobs show up on the next refresh and closed jobs drop out.</p></div>
+<div><h3>What does it cost?</h3><p>Five credits per company returned. The free plan has 1,000 credits a month; Pro is $15 for 15,000 credits, which is 3,000 companies. Searches that find nothing cost nothing.</p></div>
 </div>
 </div></section>
 </main>

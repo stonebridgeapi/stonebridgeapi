@@ -3,7 +3,7 @@
 // No dependencies. The youtube-transcript drop-in asks YouTube directly first and only uses
 // Stonebridge when YouTube refuses. Needs Node 18+ (global fetch) or any runtime with fetch (Bun, Deno, edge functions).
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const ACTOR_ID = 'stonebridgeapi~youtube-transcript-api';
 const API_BASE = 'https://api.apify.com/v2';
 const BATCH_SIZE = 100;
@@ -488,7 +488,74 @@ export async function getChannelTranscripts(channels, options = {}) {
   }, pick(options, CALL_OPTS));
 }
 
+// ---- Jobs (on RapidAPI, with its own key) ----
+
+const JOBS_HOST = 'career-site-jobs-api6.p.rapidapi.com';
+const JOBS_PAGE = 'https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing';
+const JOBS_KEY_HELP =
+  `The jobs API uses a RapidAPI key. Subscribe to the free plan (1,000 jobs a month) at ${JOBS_PAGE} ` +
+  'and set the key as the RAPIDAPI_KEY environment variable (or pass { rapidApiKey }).';
+
+async function jobsCall(path, params, options) {
+  const env = typeof process !== 'undefined' && process.env ? process.env : {};
+  // STONEBRIDGE_JOBS_API_BASE is a hidden test hook, like STONEBRIDGE_API_BASE.
+  const { fetch: fetchImpl = globalThis.fetch, jobsBaseUrl = env.STONEBRIDGE_JOBS_API_BASE || `https://${JOBS_HOST}`, pollTimeoutMs = 90_000 } = options;
+  if (typeof fetchImpl !== 'function') throw new StonebridgeError('No fetch() available. Use Node 18+ or pass { fetch }.');
+  const key = String(options.rapidApiKey ?? env.RAPIDAPI_KEY ?? '').trim();
+  if (!key) throw new AuthenticationError(`No RapidAPI key found. ${JOBS_KEY_HELP}`);
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v === undefined || v === null || v === '') continue;
+    const value = Array.isArray(v) ? list(v).join(',') : String(v);
+    if (value) query.set(k, value);
+  }
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), pollTimeoutMs) : null;
+  let res, body;
+  try {
+    res = await fetchImpl(`${String(jobsBaseUrl).replace(/\/+$/, '')}${path}?${query}`, {
+      headers: { 'x-rapidapi-key': key, 'x-rapidapi-host': JOBS_HOST, 'User-Agent': `stonebridgeapi-js/${VERSION}` },
+      signal: ctrl?.signal,
+    });
+    body = await res.json().catch(() => null);
+  } catch (e) {
+    throw new StonebridgeError(`Could not reach the jobs API: ${e?.message ?? e}`);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const detail = typeof body?.message === 'string' ? body.message : '';
+    if (res.status === 401 || res.status === 403) throw new AuthenticationError(`RapidAPI refused the key (HTTP ${res.status}). ${detail} ${JOBS_KEY_HELP}`.replace(/ {2,}/g, ' '));
+    if (res.status === 429) throw new InsufficientCreditError(`RapidAPI says the plan's limit is used up (HTTP 429). ${detail} Plans: ${JOBS_PAGE}`.replace(/ {2,}/g, ' '));
+    throw new StonebridgeError(`Jobs API returned HTTP ${res.status}. ${detail}`.trim());
+  }
+  if (!Array.isArray(body?.items)) throw new StonebridgeError('Unexpected response from the jobs API.');
+  return body.items;
+}
+
+/**
+ * Open jobs from 16,000+ company career sites (Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint, Gem),
+ * newest first, each with a link to the company's own posting. One credit per job on RapidAPI; 1,000 a month are free.
+ * Lists can be arrays or comma-separated strings.
+ * @param {object} [options] { title, exclude, location, team, tool, company, ats, days, remote, salary, perCompany,
+ *   description (default true), limit (default 25, up to 500), offset, rapidApiKey }
+ */
+export async function searchJobs(options = {}) {
+  return jobsCall('/v1/jobs', pick(options, ['title', 'exclude', 'location', 'team', 'tool', 'company', 'ats', 'days',
+    'remote', 'salary', 'perCompany', 'description', 'limit', 'offset']), options);
+}
+
+/**
+ * Companies that are hiring for a team, role, tool or country, most matching jobs first: open jobs, new jobs in
+ * 7 and 30 days, teams, tools named in their job ads. Five credits per company on RapidAPI.
+ * @param {object} [options] { title, team, tool, location, ats, days (default 30), minJobs, limit (default 25, up to 200), offset, rapidApiKey }
+ */
+export async function getHiringCompanies(options = {}) {
+  return jobsCall('/v1/companies', pick(options, ['title', 'team', 'tool', 'location', 'ats', 'days', 'minJobs', 'limit', 'offset']), options);
+}
+
 export default {
   getTranscript, getTranscripts, fetchTranscript, YoutubeTranscript, extractVideoId, runActor, VERSION, parseCaptionXml,
   searchVideos, getComments, getVideoDetails, getChannels, getChannelTranscripts, callActor, ACTORS,
+  searchJobs, getHiringCompanies,
 };

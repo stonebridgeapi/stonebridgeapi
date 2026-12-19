@@ -1,8 +1,8 @@
 {
   "name": "stonebridgeapi",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "mcpName": "io.github.stonebridgeapi/youtube-transcript",
-  "description": "YouTube transcripts, search, comments, video and channel details that work from Vercel, AWS Lambda, Cloud Run, Render and Railway. Drop-in for the youtube-transcript package. Includes an MCP server.",
+  "description": "YouTube transcripts, search, comments, video and channel details that work from Vercel, AWS Lambda, Cloud Run, Render and Railway. Drop-in for the youtube-transcript package. Plus jobs from company career sites. Includes an MCP server.",
   "keywords": [
     "youtube",
     "youtube-transcript",
@@ -27,7 +27,13 @@
     "youtube-channel",
     "youtube-scraper",
     "youtube-api",
-    "youtube-metadata"
+    "youtube-metadata",
+    "jobs-api",
+    "job-search",
+    "hiring-signals",
+    "greenhouse",
+    "lever",
+    "ashby"
   ],
   "license": "MIT",
   "author": "Stonebridge API",

@@ -239,10 +239,85 @@ export declare function getChannels(channels?: string | string[] | null, options
 /** Every transcript from channels or playlists. $2 per 1,000 transcripts. */
 export declare function getChannelTranscripts(channels: string | string[], options?: ChannelTranscriptOptions): Promise<TranscriptResult[]>;
 
+export type JobPlatform = 'greenhouse' | 'lever' | 'ashby' | 'recruitee' | 'personio' | 'teamtailor' | 'pinpoint' | 'gem';
+
+export interface JobsCallOptions {
+  /** Defaults to the RAPIDAPI_KEY environment variable. */
+  rapidApiKey?: string;
+  fetch?: typeof fetch;
+  pollTimeoutMs?: number;
+}
+
+export interface JobSearchOptions extends JobsCallOptions {
+  /** Words in the job title. Any one of them matches. */
+  title?: string | string[];
+  exclude?: string | string[];
+  /** Countries or cities. */
+  location?: string | string[];
+  /** Sales, Engineering, Marketing, Data & AI, ... */
+  team?: string | string[];
+  /** Tools named in the job ad, e.g. "Salesforce". */
+  tool?: string | string[];
+  company?: string | string[];
+  ats?: JobPlatform | JobPlatform[] | string;
+  /** Posted in the last N days. */
+  days?: number;
+  remote?: boolean;
+  /** Only jobs with published pay. */
+  salary?: boolean;
+  perCompany?: number;
+  /** Include the full description. Default true. */
+  description?: boolean;
+  /** Default 25, up to 500. One credit per job. */
+  limit?: number;
+  offset?: number;
+}
+
+export interface Job {
+  id: string; ats: JobPlatform; board: string; title: string; company: string; website: string | null;
+  team: string; department: string | null; location: string | null; countries: string[]; remote: boolean;
+  employmentType: string | null; postedAt: string | null;
+  /** The company's own posting. */
+  url: string;
+  salaryMin: number | null; salaryMax: number | null; salaryCurrency: string | null; salaryPeriod: string | null;
+  tools: string[]; description?: string | null;
+  [key: string]: unknown;
+}
+
+export interface HiringCompaniesOptions extends JobsCallOptions {
+  title?: string | string[];
+  team?: string | string[];
+  tool?: string | string[];
+  location?: string | string[];
+  ats?: JobPlatform | JobPlatform[] | string;
+  /** Count jobs posted in the last N days. Default 30. */
+  days?: number;
+  minJobs?: number;
+  /** Default 25, up to 200. Five credits per company. */
+  limit?: number;
+  offset?: number;
+}
+
+export interface HiringCompany {
+  company: string; website: string | null; matchingJobs: number;
+  matchedJobs: { title: string; location: string | null; postedAt: string | null; url: string }[];
+  ats: JobPlatform; board: string; openJobs: number; newJobs7d: number; newJobs30d: number;
+  teamsHiring: Record<string, number>; newTeams30d: Record<string, number>; remoteJobs: number;
+  locations: string[]; countries: string[]; toolsMentioned: { tool: string; jobs: number }[];
+  latestJobs: { title: string; postedAt: string | null; url: string }[];
+  [key: string]: unknown;
+}
+
+/** Open jobs from company career sites, newest first. Needs a RapidAPI key; 1,000 jobs a month are free. */
+export declare function searchJobs(options?: JobSearchOptions): Promise<Job[]>;
+/** Companies hiring for a team, role, tool or country. Needs a RapidAPI key. */
+export declare function getHiringCompanies(options?: HiringCompaniesOptions): Promise<HiringCompany[]>;
+
 declare const _default: {
   getTranscript: typeof getTranscript; getTranscripts: typeof getTranscripts; fetchTranscript: typeof fetchTranscript; parseCaptionXml: typeof parseCaptionXml;
   YoutubeTranscript: typeof YoutubeTranscript; extractVideoId: typeof extractVideoId; runActor: typeof runActor; VERSION: string;
   searchVideos: typeof searchVideos; getComments: typeof getComments; getVideoDetails: typeof getVideoDetails;
   getChannels: typeof getChannels; getChannelTranscripts: typeof getChannelTranscripts; callActor: typeof callActor; ACTORS: typeof ACTORS;
+  searchJobs: typeof searchJobs; getHiringCompanies: typeof getHiringCompanies;
 };
 export default _default;
