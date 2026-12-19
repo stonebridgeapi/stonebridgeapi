@@ -1,16 +1,21 @@
 User-agent: *
 Allow: /
+Disallow: /jobs/search/?
 
 User-agent: GPTBot
 Allow: /
+Disallow: /jobs/search/?
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /jobs/search/?
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /jobs/search/?
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /jobs/search/?
 
 Sitemap: https://stonebridgeapi.com/sitemap.xml

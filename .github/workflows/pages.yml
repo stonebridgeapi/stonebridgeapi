@@ -3,7 +3,10 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "README.md", "python/README.md", "js/README.md"]
+    paths: ["site/**", "data/**", "README.md", "python/README.md", "js/README.md"]
+  schedule:
+    - cron: "20 8 * * 1,3,5" # after the index refresh
+    - cron: "20 11 * * 1,3,5"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +26,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Get the latest tool summary
+        run: |
+          curl -fsS --retry 3 -m 60 https://stonebridge-youtube-api.stonebridge-youtube-api.workers.dev/site/tool-pages.json -o new.json \
+            && python -c "import json; d = json.load(open('new.json', encoding='utf-8')); assert d['jobs'] > 200000 and len(d['tools']) > 60" \
+            && mv new.json data/tool-pages.json || echo "::warning::Using the saved summary"
       - run: python site/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
