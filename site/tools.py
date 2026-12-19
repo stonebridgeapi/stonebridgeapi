@@ -205,6 +205,8 @@ def index_page(data: dict, pages: list[str]) -> str:
 
 def build(out: Path | None = None) -> list[str]:
     data = json.loads((root / "data" / "tool-pages.json").read_text(encoding="utf-8"))
+    for t in data["tools"].values():  # job boards' own labels, not company names
+        t["examples"] = [x for x in t["examples"] if not re.search(r"job posts|job board|job wrapping|referrals|\binternal\b|third-party", x["company"], re.I)]
     out = out or root / "site" / "companies-using"
     pages = [t for ts in GROUPS.values() for t in ts if len(data["tools"].get(t, {}).get("examples", [])) >= 10]
     if len(pages) < 30:
