@@ -22,6 +22,12 @@ More YouTube data, same token:
     texts = channel_transcripts("https://www.youtube.com/@freecodecamp", 10)
 
 Needs an Apify API token in the APIFY_TOKEN environment variable.
+
+Jobs from 16,000+ company career sites, with a RapidAPI key in RAPIDAPI_KEY:
+
+    from stonebridgeapi import search_jobs, hiring_companies
+    jobs = search_jobs("data engineer", location="Germany", days=7)
+    leads = hiring_companies("Sales", tool="Salesforce", location="United States")
 """
 from __future__ import annotations
 
@@ -44,7 +50,7 @@ from ._errors import (
     YouTubeTranscriptApiException,
 )
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "get_transcript", "get_transcripts", "Transcript", "Segment", "Chapter",
@@ -53,6 +59,7 @@ __all__ = [
     "YouTubeTranscriptApiException", "CouldNotRetrieveTranscript", "TranscriptsDisabled",
     "NoTranscriptFound", "InvalidVideoId", "VideoUnavailable", "Client", "__version__",
     "search", "comments", "video_details", "channels", "get_channels", "channel_transcripts", "ACTORS",
+    "search_jobs", "hiring_companies",
 ]
 
 _LANG_NAMES = {
@@ -418,3 +425,4 @@ class YouTubeTranscriptApi:
 # ---- more YouTube data -------------------------------------------------------
 
 from ._data import ACTORS, channel_transcripts, channels, comments, get_channels, search, video_details  # noqa: E402
+from ._jobs import hiring_companies, search_jobs  # noqa: E402

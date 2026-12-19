@@ -43,7 +43,7 @@ Use it when code that fetches YouTube transcripts works locally but fails after 
 
 - [Career Site Jobs API](https://stonebridgeapi.com/jobs/): 350,000+ open jobs from 16,000+ companies, read from their own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed three times a week. Every job links to the employer's own posting; full descriptions, pay when published, tools named in the ad. On RapidAPI (https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6): `GET https://career-site-jobs-api6.p.rapidapi.com/v1/jobs?title=data engineer&location=United States&days=7` (filters: title, location, days, remote, salary, team, tool, company, exclude, ats, perCompany, limit, offset) and `GET /v1/companies?team=Sales&tool=Salesforce&location=United States` (companies hiring, with new jobs in 7 and 30 days, teams growing, tools named). Headers `x-rapidapi-key` and `x-rapidapi-host: career-site-jobs-api6.p.rapidapi.com`. 1,000 jobs a month free, then $15 for 15,000; 1 credit per job, 5 per company, empty searches free.
 
-- Jobs from an AI assistant: `npx -y stonebridgeapi mcp` with `RAPIDAPI_KEY` set adds the MCP tools `search_jobs` and `find_companies_hiring`. JavaScript: `searchJobs()` and `getHiringCompanies()` in the `stonebridgeapi` npm package (0.6.0 or newer).
+- Jobs from an AI assistant: `npx -y stonebridgeapi mcp` with `RAPIDAPI_KEY` set adds the MCP tools `search_jobs` and `find_companies_hiring`. JavaScript: `searchJobs()` and `getHiringCompanies()` in the `stonebridgeapi` npm package; Python: `search_jobs()` and `hiring_companies()` in the `stonebridgeapi` PyPI package (both 0.6.0 or newer).
 - [Examples and sample data](https://github.com/stonebridgeapi/job-postings-api-examples): Python and JavaScript scripts (search to CSV, only new jobs, companies hiring) and a CSV of 5,000 jobs, no key needed.
 - [Hiring signals API](https://stonebridgeapi.com/jobs/hiring-signals/): which of 16,000+ companies are adding jobs by team (Sales, Data & AI, Engineering...), tool named in their ads (Salesforce, HubSpot, Snowflake...) and country, with new jobs in 7 and 30 days and links to the postings. `GET /v1/companies?team=Sales&tool=Salesforce&location=United States&days=30`, 5 credits per company.
 - [Greenhouse jobs API](https://stonebridgeapi.com/jobs/greenhouse/): Greenhouse's public job feed covers one company per call; search 173,818 open jobs from 5,023 companies on Greenhouse at once with `ats=greenhouse`.
@@ -218,6 +218,13 @@ console.log(jobs[0].title, jobs[0].company, jobs[0].url);
 
 const companies = await getHiringCompanies({ team: 'Sales', tool: 'Salesforce', location: 'United States', limit: 10 });
 console.log(companies[0].company, companies[0].newJobs30d);
+```
+
+```python
+from stonebridgeapi import search_jobs, hiring_companies
+
+jobs = search_jobs("data engineer", location="Germany", days=7, limit=20)
+companies = hiring_companies("Sales", tool="Salesforce", location="United States", limit=10)
 ```
 
 One job is one credit and one company is five. Searches that find nothing cost nothing. Every filter: https://stonebridgeapi.com/jobs/
@@ -470,6 +477,29 @@ Every function also takes `max_charge_usd` (stop the run at that spend) and `tok
 YouTube sometimes refuses comment and video-details requests (HTTP 403). Those lookups are free and come back with an `error` field; running them again often works.
 
 `channels()` also takes video links (you get the video's channel); `get_channels()` is the same function. `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `None` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
+
+## Jobs from company career sites
+
+350,000+ open jobs at 16,000+ companies, read from the companies' own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed three times a week.
+
+```python
+from stonebridgeapi import search_jobs, hiring_companies
+
+# Needs RAPIDAPI_KEY. 1,000 jobs a month are free: https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing
+for job in search_jobs("data engineer", location="Germany", days=7, limit=20):
+    print(job["title"], job["company"], job["url"])
+
+# Companies hiring sales people that name Salesforce in their job ads
+for c in hiring_companies("Sales", tool="Salesforce", location="United States", limit=10):
+    print(c["company"], c["matchingJobs"], c["newJobs30d"])
+```
+
+| Function | Options |
+|---|---|
+| `search_jobs(title=None, limit=25)` | `location`, `team`, `tool`, `company`, `ats`, `exclude`, `days`, `remote`, `salary`, `per_company`, `description`, `offset` |
+| `hiring_companies(team=None, limit=25)` | `title`, `tool`, `location`, `ats`, `days`, `min_jobs`, `offset` |
+
+Text options take a string or a list. One job is one credit and one company is five. Searches that find nothing cost nothing. Every filter and field: https://stonebridgeapi.com/jobs/
 
 ## Command line
 

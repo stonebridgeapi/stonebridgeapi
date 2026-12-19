@@ -143,6 +143,13 @@ const companies = await getHiringCompanies({ team: 'Sales', tool: 'Salesforce', 
 console.log(companies[0].company, companies[0].newJobs30d);
 ```
 
+```python
+from stonebridgeapi import search_jobs, hiring_companies
+
+jobs = search_jobs("data engineer", location="Germany", days=7, limit=20)
+companies = hiring_companies("Sales", tool="Salesforce", location="United States", limit=10)
+```
+
 One job is one credit and one company is five. Searches that find nothing cost nothing. Every filter: https://stonebridgeapi.com/jobs/
 
 ## Use as an MCP server

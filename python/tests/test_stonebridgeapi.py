@@ -347,3 +347,67 @@ def test_fetch_many_sends_only_refused_videos_to_stonebridge(upstream, monkeypat
     assert out["dQw4w9WgXcQ"].language_code == "de-DE"
     assert isinstance(out["bad link"], sb.InvalidVideoId)
     assert [c[1]["videos"] for c in fake.calls] == [["dQw4w9WgXcQ"]]
+
+
+# ---- jobs ----
+
+@pytest.fixture
+def jobs_api(monkeypatch):
+    from stonebridgeapi import _jobs
+
+    monkeypatch.setenv("RAPIDAPI_KEY", "k")
+    calls = []
+    state = {"calls": calls, "answer": {"count": 1, "items": [{"title": "Data Engineer"}]}}
+
+    def fake(url, headers, timeout):
+        calls.append((url, headers))
+        if isinstance(state["answer"], Exception):
+            raise state["answer"]
+        return json.dumps(state["answer"])
+
+    monkeypatch.setattr(_jobs, "_open", fake)
+    return state
+
+
+def test_search_jobs(jobs_api):
+    from urllib.parse import parse_qs, urlsplit
+
+    rows = sb.search_jobs(["data engineer", "analytics engineer"], location="Germany", days=7, remote=True,
+                          per_company=2, description=False, limit=5)
+    assert rows == [{"title": "Data Engineer"}]
+    url, headers = jobs_api["calls"][0]
+    assert url.startswith("https://career-site-jobs-api6.p.rapidapi.com/v1/jobs?")
+    assert {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()} == {
+        "title": "data engineer,analytics engineer", "location": "Germany", "days": "7", "remote": "true",
+        "perCompany": "2", "description": "false", "limit": "5"}
+    assert headers["x-rapidapi-key"] == "k" and headers["x-rapidapi-host"] == "career-site-jobs-api6.p.rapidapi.com"
+
+
+def test_hiring_companies(jobs_api):
+    sb.hiring_companies("Data & AI", tool="Snowflake", min_jobs=3, rapidapi_key="other")
+    url, headers = jobs_api["calls"][0]
+    assert url.endswith("/v1/companies?team=Data+%26+AI&tool=Snowflake&days=30&minJobs=3&limit=25")
+    assert headers["x-rapidapi-key"] == "other"
+
+
+def test_jobs_errors(jobs_api, monkeypatch):
+    import io
+    import urllib.error
+
+    def http(code, message):
+        return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(json.dumps({"message": message}).encode()))
+
+    for code, message, error in [(403, "You are not subscribed to this API.", sb.AuthenticationError),
+                                 (429, "You have exceeded the MONTHLY quota", sb.InsufficientCreditError),
+                                 (400, "ats must be one of: greenhouse", sb.StonebridgeError)]:
+        jobs_api["answer"] = http(code, message)
+        with pytest.raises(error, match=message):
+            sb.search_jobs("x")
+    jobs_api["answer"] = {"oops": 1}
+    with pytest.raises(sb.StonebridgeError, match="Unexpected"):
+        sb.search_jobs("x")
+    monkeypatch.delenv("RAPIDAPI_KEY")
+    n = len(jobs_api["calls"])
+    with pytest.raises(sb.AuthenticationError, match="RAPIDAPI_KEY"):
+        sb.search_jobs("x")
+    assert len(jobs_api["calls"]) == n

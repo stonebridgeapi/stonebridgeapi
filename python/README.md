@@ -156,6 +156,29 @@ YouTube sometimes refuses comment and video-details requests (HTTP 403). Those l
 
 `channels()` also takes video links (you get the video's channel); `get_channels()` is the same function. `viewCount` and `videoCount` are exact; `subscriberCount` is rounded the way YouTube shows it and `None` when the channel hides it. `hasBusinessEmail` only says whether the channel has one; the email itself is never returned. Channels that are not found or terminated are free, and `latestVideos` is free.
 
+## Jobs from company career sites
+
+350,000+ open jobs at 16,000+ companies, read from the companies' own job boards on Greenhouse, Lever, Ashby, Recruitee, Personio, Teamtailor, Pinpoint and Gem. Refreshed three times a week.
+
+```python
+from stonebridgeapi import search_jobs, hiring_companies
+
+# Needs RAPIDAPI_KEY. 1,000 jobs a month are free: https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing
+for job in search_jobs("data engineer", location="Germany", days=7, limit=20):
+    print(job["title"], job["company"], job["url"])
+
+# Companies hiring sales people that name Salesforce in their job ads
+for c in hiring_companies("Sales", tool="Salesforce", location="United States", limit=10):
+    print(c["company"], c["matchingJobs"], c["newJobs30d"])
+```
+
+| Function | Options |
+|---|---|
+| `search_jobs(title=None, limit=25)` | `location`, `team`, `tool`, `company`, `ats`, `exclude`, `days`, `remote`, `salary`, `per_company`, `description`, `offset` |
+| `hiring_companies(team=None, limit=25)` | `title`, `tool`, `location`, `ats`, `days`, `min_jobs`, `offset` |
+
+Text options take a string or a list. One job is one credit and one company is five. Searches that find nothing cost nothing. Every filter and field: https://stonebridgeapi.com/jobs/
+
 ## Command line
 
 ```bash

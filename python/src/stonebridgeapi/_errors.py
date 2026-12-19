@@ -13,7 +13,7 @@ class AuthenticationError(StonebridgeError):
 
 
 class InsufficientCreditError(StonebridgeError):
-    """The Apify account has no credit left."""
+    """The Apify account has no credit left, or the RapidAPI plan is used up (jobs)."""
 
 
 # ---- youtube-transcript-api compatible names ---------------------------------

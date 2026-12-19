@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "stonebridgeapi"
-version = "0.5.0"
-description = "YouTube transcripts, search, comments, video and channel details that work from AWS, GCP, Vercel, Render, Railway and Fly.io. Drop-in for youtube-transcript-api when it fails with RequestBlocked or IpBlocked."
+version = "0.6.0"
+description = "YouTube transcripts, search, comments, video and channel details that work from AWS, GCP, Vercel, Render, Railway and Fly.io. Drop-in for youtube-transcript-api when it fails with RequestBlocked or IpBlocked. Plus jobs from company career sites."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,6 +15,7 @@ keywords = [
   "youtube", "youtube-transcript", "youtube-transcript-api", "transcript", "captions", "subtitles",
   "srt", "vtt", "RequestBlocked", "IpBlocked", "yt-dlp", "rag", "llm", "apify",
   "youtube-search", "youtube-comments", "youtube-channel", "youtube-scraper", "youtube-metadata",
+  "jobs-api", "job-search", "hiring-signals", "greenhouse", "lever", "ashby",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
