@@ -138,8 +138,11 @@
 .sx-tools{margin:4px 0 0;font-size:13.5px;color:var(--ink3);overflow-wrap:anywhere}
 .sx-jobs{margin:8px 0 0;padding:0;list-style:none}
 .sx-jobs li{border:0;padding:3px 0;font-size:14.5px;color:var(--ink2)}
-.sx-more{margin:18px 0 0;font-size:15px;color:var(--ink2)}
-.sx-more a{color:var(--accent);font-weight:600}
+.sx-offer{margin:24px 0 0;padding:22px 24px;background:var(--elev);border:1px solid var(--accent-border);border-radius:var(--r-md);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:center}
+.sx-offer h2{margin:0;font:600 20px/1.3 "DM Sans",system-ui,sans-serif;letter-spacing:0}
+.sx-offer p{margin:6px 0 0;font-size:15px;color:var(--ink2);max-width:62ch}
+.sx-acts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+@media (max-width:760px){.sx-offer{grid-template-columns:minmax(0,1fr);padding:18px}.sx-acts .btn{width:100%;justify-content:center}}
 .sx-list.busy{opacity:.45}
 #code .card{max-width:820px}
 @media (max-width:860px){.sx-f,.sx-f.wide{grid-column:span 6}}
@@ -176,7 +179,7 @@
 
 <p class="sx-status" id="sx-status" role="status"></p>
 <ul class="sx-list" id="sx-list"><li><h3><a href="https://jobs.lever.co/ciandt/87fa0b59-3103-444a-bbd6-2a822d45d724" target="_blank" rel="noopener nofollow">[Job-33096] Mid Level Data Engineer, Brazil</a></h3><p class="sx-meta">Ciandt · Brazil · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Databricks, Airflow, Azure, Python</p></li><li><h3><a href="https://jobs.ashbyhq.com/shift/aef98e1c-4914-4124-8424-df0b8e658f0a" target="_blank" rel="noopener nofollow">Senior Data Engineer</a></h3><p class="sx-meta">Shift · Sydney · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Databricks, Spark, Azure, Python</p></li><li><h3><a href="https://job-boards.greenhouse.io/vannevarlabs/jobs/5330609007" target="_blank" rel="noopener nofollow">Staff Data Engineer</a></h3><p class="sx-meta">Vannevar · Remote · Posted Dec 17</p></li><li><h3><a href="https://jobs.ashbyhq.com/wellth/9f259603-15b8-4874-bab7-5e5380abf8fa" target="_blank" rel="noopener nofollow">Staff Data Engineer</a></h3><p class="sx-meta">Wellth · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Redshift, Airflow, Fivetran, dbt, AWS</p></li><li><h3><a href="https://jobs.ashbyhq.com/wellth/d24796b2-3b00-474e-a20f-ce6a4d7d1eeb" target="_blank" rel="noopener nofollow">Senior Data Engineer</a></h3><p class="sx-meta">Wellth · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Snowflake, Redshift, Airflow, Fivetran, dbt, AWS, Python</p></li><li><h3><a href="https://www.zoominfo.com/careers?gh_jid=8888834002" target="_blank" rel="noopener nofollow">Senior Data Engineer (Canada - Remote)</a></h3><p class="sx-meta">ZoomInfo Technologies LLC · Toronto, Ontario, Canada · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Salesforce, ZoomInfo, Snowflake, BigQuery, Databricks, Airflow, Fivetran, dbt, Spark, AWS</p></li><li><h3><a href="https://jobs.ashbyhq.com/salma-health/5256c59c-7e7e-42e4-a988-206fc6ad900f" target="_blank" rel="noopener nofollow">Data Engineer, Neuroimaging &amp; Biomarkers</a></h3><p class="sx-meta">Salma Health · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: AWS, Python</p></li><li><h3><a href="https://gsb.lat/o/sr-backend-data-engineer-remote-in-mexico" target="_blank" rel="noopener nofollow">Sr Backend Data Engineer | Remote in Mexico</a></h3><p class="sx-meta">GSB Solutions · Remote job · Posted Dec 17</p><p class="sx-tools">Tools named: Databricks, Spark</p></li><li><h3><a href="https://www.mks2.com/job/6298309004?gh_jid=6298309004" target="_blank" rel="noopener nofollow">Data Engineer (Remote)</a></h3><p class="sx-meta">MKS2 Technologies · Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Snowflake, AWS, Python</p></li><li><h3><a href="https://job-boards.greenhouse.io/betterhelpcom/jobs/5510501008" target="_blank" rel="noopener nofollow">Staff Data Engineer</a></h3><p class="sx-meta">BetterHelp · US - Remote · Posted Dec 17</p><p class="sx-tools">Tools named: Looker, Tableau, Snowflake, Airflow, Fivetran, dbt, AWS, Kubernetes, Docker, Terraform</p></li></ul>
-<p class="sx-more" id="sx-more">Want more than 10? <a href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">A free key</a> gives you 1,000 jobs a month.</p>
+<div class="sx-offer" id="sx-offer"><div><h2 id="sx-offer-h">Get all 122 jobs, not just 10</h2><p id="sx-offer-p">The free plan covers them all: 1,000 jobs a month, with every field, in a spreadsheet, your app or your CRM.</p></div><div class="sx-acts"><a class="btn" data-go="key" href="https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing">Get a free key</a><a class="sec-link" data-go="n8n" href="https://github.com/stonebridgeapi/job-postings-api-examples#n8n-workflows">Send them to Google Sheets</a></div></div>
 </div></section>
 
 <section class="band toned" id="code"><div class="w">
@@ -272,7 +275,7 @@ if (topBar && !reduce) {
 const API = 'https://stonebridge-youtube-api.stonebridge-youtube-api.workers.dev/try/';
 const KEY_URL = 'https://rapidapi.com/stonebridgeapi-stonebridgeapi-default/api/career-site-jobs-api6/pricing';
 const $ = s => document.querySelector(s);
-const form = $('#sx-form'), list = $('#sx-list'), status = $('#sx-status'), go = $('#sx-go'), more = $('#sx-more');
+const form = $('#sx-form'), list = $('#sx-list'), status = $('#sx-status'), go = $('#sx-go'), offer = $('#sx-offer');
 const EXAMPLES = {
   jobs: [['Remote data engineers', { title: 'data engineer', remote: 'true', days: '30' }], ['Sales jobs in Germany', { team: 'Sales', location: 'Germany', days: '7' }], ['Jobs naming Snowflake, with pay', { tool: 'Snowflake', salary: 'true', days: '30' }]],
   companies: [['US sales teams on Salesforce', { team: 'Sales', tool: 'Salesforce', location: 'United States', days: '30' }], ['Hiring for AI', { team: 'Data & AI', days: '7' }], ['HubSpot users in the UK', { tool: 'HubSpot', location: 'United Kingdom', days: '30' }]],
@@ -310,6 +313,16 @@ function companyRow(c) {
   return li;
 }
 
+// Names the plan that covers this search. Plans: 1,000 / 15,000 / 60,000 / 200,000 credits; a job is 1, a company 5.
+function pitch(kind, total, shown) {
+  const each = kind === 'jobs' ? 1 : 5, unit = kind === 'jobs' ? 'jobs' : 'companies';
+  if (total <= shown) return [kind === 'jobs' ? 'Get the next ones when they are posted' : 'Know when the next one starts hiring', `Run this search every Monday, Wednesday and Friday and add new ${unit} to a Google Sheet, your app or your CRM. The free plan covers ${num(1000 / each)} ${unit} a month.`];
+  const plan = [[1000, 'The free plan'], [15000, 'The $15 plan'], [60000, 'The $45 plan'], [200000, 'The $99 plan']].find(([c]) => total * each <= c);
+  const head = `Get all ${num(total)} ${unit}, not just ${shown}`, uses = 'in a spreadsheet, your app or your CRM';
+  if (!plan) return [head, `Every result with its link and details, ${uses}. Start with ${num(1000 / each)} free each month.`];
+  return [head, plan[0] === 1000 ? `The free plan covers them all: ${num(1000 / each)} ${unit} a month, with every field, ${uses}.` : `${plan[1]} covers them all: ${num(plan[0] / each)} ${unit} a month, with every field, ${uses}. Start on the free plan with ${num(1000 / each)}.`];
+}
+
 async function run() {
   const q = query(), my = ++turn, kind = mode;
   if (!Object.keys(q).some(k => k !== 'days')) { status.textContent = 'Fill in a title, a place, a team or a tool first.'; form.title.focus(); return; }
@@ -323,13 +336,16 @@ async function run() {
     if (my !== turn) return;
     const items = body.items;
     list.replaceChildren(...items.map(kind === 'jobs' ? jobRow : companyRow));
-    const full = kind === 'jobs' ? 10 : 3;
+    const total = body.total ?? items.length;
     status.replaceChildren();
     if (!items.length) status.textContent = 'Nothing matches. Try fewer filters or a wider place.';
-    else if (kind === 'jobs') status.append(el('strong', '', items.length < full ? `${items.length} ${items.length === 1 ? 'job' : 'jobs'}` : `The ${full} newest jobs`), ' for your search.');
-    else status.append(el('strong', '', items.length < full ? `${items.length} ${items.length === 1 ? 'company' : 'companies'}` : `The ${full} companies`), items.length < full ? ' for your search.' : ' with the most matching jobs.');
-    more.hidden = items.length < full;
-    more.replaceChildren(kind === 'jobs' ? 'Want more than 10? ' : 'Want the full list? ', Object.assign(el('a', '', 'A free key'), { href: KEY_URL }), kind === 'jobs' ? ' gives you 1,000 jobs a month.' : ' gives you 200 companies a month.');
+    else {
+      const some = total > items.length;
+      if (kind === 'jobs') status.append(el('strong', '', `${num(total)} ${total === 1 ? 'job' : 'jobs'}`), body.companies > 1 ? ` at ${num(body.companies)} companies.` : total === 1 ? ' matches.' : ' match.', some ? ` Here are the ${items.length} newest.` : '');
+      else status.append(el('strong', '', `${num(total)} ${total === 1 ? 'company' : 'companies'}`), total === 1 ? ' is hiring.' : ' are hiring.', some ? ` Here are the ${items.length} with the most matching jobs.` : '');
+    }
+    offer.hidden = !items.length;
+    if (items.length) [$('#sx-offer-h').textContent, $('#sx-offer-p').textContent] = pitch(kind, total, items.length);
     history.replaceState(null, '', '?' + new URLSearchParams({ ...(kind === 'companies' ? { show: 'companies' } : {}), ...q }));
   } catch (e) {
     if (my !== turn) return;
@@ -369,13 +385,18 @@ function setMode(m) {
   code();
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  const to = a.dataset.go ?? (a.href.startsWith(KEY_URL) ? 'key' : null);
+  if (to) navigator.sendBeacon?.(API + 'click?to=' + to);
+});
 form.addEventListener('input', code);
 form.addEventListener('submit', e => { e.preventDefault(); run(); });
 
 const start = Object.fromEntries(new URLSearchParams(location.search));
 setMode(start.show === 'companies' ? 'companies' : 'jobs');
 if (['title', 'location', 'team', 'tool', 'ats'].some(k => start[k])) { fill(start); run(); }
-else { fill(EXAMPLES.jobs[0][1]); status.append(el('strong', '', 'Example:'), ' remote data engineer jobs, from December 19, 2026. Press Search for today’s.'); }
+else { fill(EXAMPLES.jobs[0][1]); status.append(el('strong', '', 'Example:'), ' 122 remote data engineer jobs at 94 companies, from December 19, 2026. Press Search for today’s.'); }
 }
 </script>
 </body>
